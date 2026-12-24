@@ -1,0 +1,140 @@
+/* 1. El índice: los cinco nombres en grande. Al señalar uno, su renglón toma el color de su café, de borde a borde.
+   .entrada, el titular con su texto al lado, también abre la escalera. */
+.entrada { display: grid; grid-template-columns: auto minmax(0, 27em); justify-content: space-between; gap: 12px clamp(24px, 5vw, 88px); align-items: end; }
+#indice .entrada { margin-top: 10px; }
+#indice .entrada p { padding-bottom: .35em; }
+.nombres { margin-inline: calc(var(--borde) * -1); padding-top: 20px; }
+.nombres a { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 20px; min-height: 56px; padding: clamp(7px, 1.3svh, 14px) var(--borde) clamp(10px, 1.8svh, 20px); text-decoration: none; background: linear-gradient(var(--c), var(--c)) no-repeat 0 0 / 0 100%; transition: background-size .7s var(--gota); }
+.nombres li::before { content: ''; display: block; margin-inline: var(--borde); border-top: 1px solid rgb(28 28 28 / .32); }
+.nombres b { font-weight: 400; font-size: clamp(26px, min(4.2vw, 6.3svh), 72px); line-height: 1.04; letter-spacing: -.022em; }
+@media (hover: hover) { .nombres a:hover { background-size: 100% 100%; } }
+.nombres a:focus-visible { background-size: 100% 100%; outline-offset: -4px; }
+
+/* 2. La escalera. --y va de 0 (2,200 msnm) a 1 (1,400 msnm): es el borde de arriba de cada etiqueta, y su línea lo lleva hasta
+   la regla. --ficha es el alto que se reserva para que la etiqueta más baja no se salga. */
+#la-escalera .entrada { align-items: start; }
+.escalera { flex: 1; position: relative; isolation: isolate; --ficha: 150px; --eje: 118px; margin-top: clamp(40px, 7svh, 72px); min-height: 400px; }
+.regla { position: absolute; inset: 0 auto 0 0; width: var(--eje); }
+.regla > * { position: absolute; right: 0; top: calc(var(--y) * (100% - var(--ficha))); width: 7px; border-top: 1px solid rgb(28 28 28 / .5); font-weight: 400; }
+.regla > .cien { width: 13px; }
+.regla > .doscientos { width: 20px; border-top-color: var(--tinta); }
+.regla i { position: absolute; right: calc(100% + 8px); transform: translateY(-55%); font-style: normal; white-space: nowrap; }
+.regla > b, .regla > .unidad { display: none; }
+.regla::after { content: ''; position: absolute; right: 0; top: 0; bottom: var(--ficha); border-right: 1px solid var(--tinta); }
+.hilos { display: none; }
+.etiquetas { position: absolute; inset: 0 0 0 calc(var(--eje) + 14px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 14px; }
+.etiquetas li { position: relative; }
+.etiquetas li::before { content: ''; position: absolute; z-index: -1; right: 0; top: calc(var(--y) * (100% - var(--ficha))); width: calc((100% + 14px) * (var(--n) + 1)); border-top: 1px solid rgb(28 28 28 / .6); transform-origin: 0 0; transition: transform .9s var(--gota) calc(.15s + var(--n) * .07s); }
+.etiquetas a { position: absolute; left: 0; right: 0; top: calc(var(--y) * (100% - var(--ficha))); min-height: var(--ficha); padding: 12px clamp(9px, 1vw, 18px) 14px; display: flex; flex-direction: column; background: var(--c); font-size: clamp(16px, 1.25vw, 20px); line-height: 1.15; text-decoration: none; transition: opacity .7s var(--gota) calc(.35s + var(--n) * .07s), transform .9s var(--gota) calc(.35s + var(--n) * .07s); }
+.etiquetas [data-cafe=miski] { box-shadow: inset 0 0 0 1px rgb(28 28 28 / .2); }
+.altura { position: absolute; left: 0; bottom: calc(100% + 5px); }
+.de-quien { font-size: max(1.12em, min(1.5vw, 20px)); }
+.lugar-cafe { margin-top: 5px; line-height: 1.2; letter-spacing: .02em; }
+.etiquetas b { margin-top: auto; padding-top: 10px; font-weight: 400; font-size: clamp(19px, 2vw, 34px); line-height: 1; letter-spacing: -.02em; }
+@media (hover: hover) { .etiquetas a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; } }
+/* Al llegar, la línea sale de la regla y la etiqueta se asienta en su altura */
+.espera .etiquetas li::before { transform: scaleX(0); }
+.espera .etiquetas a { opacity: 0; transform: translateY(-22px); }
+
+/* 3 a 7. Cada productor, sobre el color de su café. El nombre arriba; la foto entera, a la derecha; lo que se cuenta, abajo. */
+.productor { background: var(--c); }
+.ficha-productor { flex: 1; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) min(44vw, calc(var(--alto) * .8)); gap: 20px clamp(24px, 4.4vw, 72px); }
+.ficha-productor .foto { grid-area: 1 / 2 / 3 / 3; }
+.quien .titular-portada { margin-top: .1em; }
+.relato { align-self: end; max-width: 30em; }
+.relato .texto { max-width: 25em; font-size: 1.1em; line-height: 1.35; }
+/* «Su café»: el rótulo, y debajo el nombre con su presentación y su precio */
+.su-cafe { margin-top: 18px; padding-top: 10px; border-top: 1px solid rgb(28 28 28 / .5); }
+.su-cafe p + p { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 18px; }
+.su-cafe .enlace { font-size: 1.3em; line-height: 1.15; }
+/* Foto horizontal: el nombre ocupa todo el ancho y la foto va debajo, sin recortar */
+.apaisada { grid-template-columns: minmax(0, 1fr) min(60%, calc((var(--alto) - 8vw - 58px) * 1.7778)); }
+.apaisada .titular-portada { font-size: clamp(44px, 8.4vw, 120px); }
+.apaisada .quien { grid-column: 1 / -1; }
+.apaisada .foto { grid-area: 2 / 2; align-self: end; aspect-ratio: 16 / 9; }
+/* La última comparte su pantalla con la puerta y el pie */
+.con-puerta .ficha-productor { grid-template-columns: minmax(0, 1fr) min(42vw, 640px); min-height: 44svh; }
+
+/* Con poco alto, los dos hermanos caben en dos renglones */
+@media (max-height: 800px) and (min-width: 761px) {
+  .con-puerta .titular-portada { font-size: clamp(44px, 5.4vw, 80px); }
+  .su-cafe { margin-top: 12px; padding-top: 8px; }
+}
+@media (max-height: 700px) and (min-width: 761px) {
+  .escalera { min-height: 380px; margin-top: 30px; --ficha: 140px; }
+  .con-puerta .ficha-productor { min-height: 36svh; row-gap: 6px; }
+}
+/* Sin ancho para seis columnas: una sola regla, con las etiquetas a su derecha */
+@media (max-width: 1020px) {
+  .escalera { --fila: calc(100% / 7.2); --eje: 56px; --hilo: 22px; margin-top: 16px; min-height: 432px; }
+  .regla > *, .regla > .cien { top: calc(var(--fila) / 2 + var(--y) * (100% - var(--fila))); }
+  .regla i { display: none; }
+  .regla > span:nth-child(n) { width: 5px; border-top-color: rgb(28 28 28 / .5); }
+  .regla::after { top: calc(var(--fila) / 2); bottom: calc(var(--fila) / 2); }
+  .regla > b { display: block; width: auto; right: 15px; border: 0; transform: translateY(-50%); }
+  .regla > .unidad { display: block; width: auto; right: 15px; top: calc(var(--fila) / 2 - 27px); border: 0; font-style: normal; }      /* una vez, sobre las cifras */
+  .hilos { display: block; position: absolute; left: var(--eje); top: 0; width: var(--hilo); height: 100%; overflow: visible; }
+  .hilos path { fill: none; stroke: var(--tinta); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .etiquetas { inset-inline-start: calc(var(--eje) + var(--hilo)); display: block; }
+  .etiquetas li { position: static; }
+  .etiquetas li::before { content: none; }
+  .etiquetas a { top: calc(var(--yc) * (100% - var(--fila)) + 2px); height: calc(var(--fila) - 4px); min-height: 0; padding: 4px clamp(8px, 2.6vw, 12px) 6px; font-size: 18px; line-height: 1.1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: baseline; gap: 0 6px; }
+  .altura { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }      /* aquí la altura se lee en la regla */
+  .de-quien { grid-column: 1 / -1; font-size: 1em; }
+  .lugar-cafe { margin: 0; }
+  .etiquetas b { margin: 0; padding: 0; font-size: 1em; }
+  .hilos { transition: opacity .7s var(--gota) .2s; }
+  .espera .hilos { opacity: 0; }
+}
+@media (min-width: 761px) and (max-width: 1020px) and (min-height: 700px) { .etiquetas a { font-size: 22px; padding-inline: 20px; } .etiquetas b { font-size: 1.4em; } .escalera { --eje: 76px; --hilo: 40px; margin-top: 32px; } }
+/* Tableta de pie: el nombre, la foto y lo que se cuenta, uno debajo del otro. Las fotos horizontales van a todo el ancho; las
+   verticales, tan altas como se pueda sin perder su proporción, para no cortar a la persona. */
+@media (min-width: 761px) and (max-width: 1020px) and (orientation: portrait) {
+  #indice .entrada { align-items: start; }
+  .ficha-productor, .con-puerta .ficha-productor { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .ficha-productor .foto { grid-area: 2 / 1; align-self: center; justify-self: start; height: 100%; aspect-ratio: 4 / 5; }
+  .apaisada .foto { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .relato { grid-area: 3 / 1; }
+  /* Con la puerta y el pie queda menos alto: la foto vertical va entera, al lado de lo que se cuenta */
+  .con-puerta .ficha-productor { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 54%; }
+  .con-puerta .quien { grid-column: 1 / -1; }
+  .con-puerta .foto { grid-area: 2 / 2; align-self: end; width: 100%; height: auto; }
+  .con-puerta .relato { grid-area: 2 / 1; }
+}
+@media (max-width: 760px) {
+  .entrada { grid-template-columns: minmax(0, 1fr); }
+  #indice .entrada p { padding-bottom: 0; }
+  .apaisada .titular-portada { font-size: var(--titular-portada); }
+  .nombres a { grid-template-columns: minmax(0, 1fr); padding-block: 6px 9px; }
+  .escalera { --eje: 52px; --hilo: 16px; }
+  .ficha-productor { grid-template: auto minmax(200px, 1fr) auto / minmax(0, 1fr); gap: 14px; }
+  .ficha-productor .foto { grid-area: 2 / 1; }
+  /* La foto horizontal se ve entera, de borde a borde */
+  .ficha-productor.apaisada { grid-template-rows: auto 1fr auto; }
+  .apaisada .foto { align-self: center; margin-inline: calc(var(--borde) * -1); }
+  .apaisada .foto figcaption { padding-inline: var(--borde); }
+  .relato { grid-area: 3 / 1; }
+  .relato .texto { font-size: 1em; }
+  .su-cafe { margin-top: 10px; padding-top: 8px; }
+  .su-cafe .enlace { font-size: 1.2em; }
+}
+/* Celular de poco alto: se ajustan los márgenes y la foto, no la letra */
+@media (max-width: 760px) and (max-height: 700px) {
+  .nombres { padding-top: 12px; }
+  .nombres a { min-height: 48px; padding-block: 3px 5px; }
+  .ficha-productor.apaisada { gap: 10px; }
+  .apaisada .foto { margin-inline: 0; }
+  .apaisada .foto figcaption { padding-inline: 16px; }
+  #marcos-herrera-y-kary-guevara .foto img { object-position: 54% 86%; }      /* que el pie no le tape la cara */
+}
+/* La familia Solórzano tiene el texto más largo y dos cafés: el precio sube junto al rótulo y ese renglón queda para la foto */
+@media (min-width: 346px) and (max-width: 760px) and (max-height: 700px) {
+  #familia-solorzano .su-cafe { position: relative; }
+  #familia-solorzano .precio { position: absolute; right: 0; top: 8px; letter-spacing: .02em; }
+}
+/* Las etiquetas ganan ancho para que «Marcos Herrera y Kary Guevara» siga en un renglón */
+@media (max-width: 380px) { .escalera { --eje: 50px; --hilo: 12px; } .etiquetas a { padding: 2px 8px 4px; } .de-quien { letter-spacing: -.02em; } .lugar-cafe { line-height: 1.05; } }
+/* Celular angosto: «Lonya Grande, Amazonas» pasa a dos renglones y las etiquetas crecen */
+@media (max-width: 345px) { .escalera { min-height: 550px; --eje: 48px; --hilo: 12px; } .etiquetas a { padding-inline: 6px; } }
+/* Sin JavaScript no hay etiquetas que poner */
+@media (scripting: none) { .escalera { display: none; } }

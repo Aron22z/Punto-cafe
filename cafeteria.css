@@ -1,0 +1,91 @@
+/* 1. Las barras. El titular arriba; abajo, si está abierto, dónde y a qué hora; a la derecha, la fachada entera. */
+.barra { flex: 1; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) min(44vw, calc(var(--alto) * .7715)); gap: 20px clamp(24px, 4.4vw, 72px); }
+.barra .titular-portada { margin-top: .1em; }
+.barra-entrada p { margin-top: .5em; font-size: 1.1em; }
+.barra .foto { grid-area: 1 / 2 / 3 / 3; align-self: end; aspect-ratio: 645 / 836; margin-top: calc(-1.4 * var(--rotulo)); }      /* sube lo que mide el rótulo */
+.barra .foto img { transform: scale(1.02); transform-origin: 0 50%; }      /* el archivo trae una franja blanca en su borde derecho */
+.barra-datos { align-self: end; }
+.barra .estado-barra { margin-bottom: .55em; font-size: clamp(26px, min(2.5vw, 4.4svh), 42px); letter-spacing: -.018em; }
+.locales, .horario { display: grid; gap: 0 clamp(20px, 2.4vw, 40px); border-top: 1px solid rgb(28 28 28 / .32); }
+.locales { grid-template-columns: 1fr 1fr; padding: 12px 0 6px; }
+.locales li { display: flex; flex-direction: column; align-items: start; }
+.locales b { font-weight: 400; font-size: 1.4em; line-height: 1.15; letter-spacing: -.012em; }
+.horario { grid-template-columns: repeat(3, auto); justify-content: space-between; padding-top: 14px; }
+.fiestas { margin-top: 6px; }
+.fiestas a { padding-block: 11px; }      /* 44 px de toque sin abrir el renglón */
+@media (hover: hover) { .fiestas a:hover { text-decoration-thickness: 2px; } }
+
+/* 2. La carta. La foto entera a la izquierda, al revés que en la pantalla anterior. Los renglones se separan con aire y sin líneas,
+   con el rótulo encima: así se lee como una carta y no como una tabla. */
+.carta { flex: 1; display: grid; grid-template: auto 1fr / min(36vw, calc(var(--alto) * .6667)) minmax(0, 1fr); gap: 20px clamp(28px, 7vw, 120px); }
+.carta .foto { grid-area: 1 / 1 / 3 / 2; align-self: end; aspect-ratio: 2 / 3; }
+.carta-texto { grid-area: 1 / 2; }
+.carta dl { display: grid; gap: clamp(8px, 2.5svh, 26px); margin-top: clamp(14px, 4svh, 40px); }
+.carta dd { font-size: clamp(22px, min(2.1vw, 3.7svh), 34px); line-height: 1.15; letter-spacing: -.012em; text-wrap: balance; }
+.carta .enlace { margin-block: -12px; margin-left: .5em; font-size: var(--texto); letter-spacing: 0; }      /* 44 px de toque sin abrir el renglón */
+.ganado { grid-area: 2 / 2; align-self: end; display: grid; gap: 4px; }
+.ganado li { text-wrap: balance; }
+
+/* 3. Lo de casa: el perro y el contacto a la izquierda; el mapa, grande, a la derecha */
+.casa { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px clamp(24px, 5vw, 88px); align-items: center; }
+.perro { width: 176px; margin-bottom: 18px; }
+.casa .titular { font-size: clamp(36px, 5.4vw, 88px); line-height: .98; letter-spacing: -.028em; }
+.terraza { margin-top: .7em; font-size: 1.1em; }
+.contacto { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: .5em; }
+.mapa { display: flex; flex-direction: column; align-items: center; }
+.mapa img { width: auto; height: min(40svh, 34vw); }
+
+@media (max-height: 700px) and (min-width: 761px) {
+  .barra .estado-barra { margin-bottom: .35em; }
+  .locales { padding: 6px 0 0; }
+  .horario { padding-top: 8px; }
+  .perro { width: 132px; margin-bottom: 8px; }
+  .terraza { margin-top: .4em; }
+  .contacto { margin-top: 0; }
+}
+/* Tableta de pie: la fachada, entera, a la derecha del titular; los datos, debajo y a todo el ancho */
+@media (min-width: 761px) and (max-width: 1020px) and (orientation: portrait) {
+  .barra { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) min(55vw, calc((var(--alto) - 300px) * .7715)); }
+  .barra .foto { grid-area: 1 / 2; align-self: start; }
+  .barra-datos { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  /* La fachada, entera: su ancho sale del alto que dejan el titular y el estado */
+  .barra { grid-template: auto 1fr auto / minmax(0, 1fr); gap: 16px; }
+  .barra .foto { grid-area: 2 / 1; align-self: center; margin: 0; width: min(100%, max(200px, calc((var(--alto) - 190px) * .7715))); }
+  .barra-entrada p { margin-top: .2em; font-size: 1em; }
+  /* El estado cambia con la hora y puede ser largo («Ya cerramos. Mañana es feriado: confirma por WhatsApp»):
+     con esta letra ocupa dos renglones como mucho */
+  .barra .estado-barra { margin-bottom: 0; font-size: clamp(20px, 5.8vw, 26px); }
+  /* Los locales y el horario, en su pantalla: los distritos hacen de titular y cada día va en su renglón */
+  .locales { grid-template-columns: minmax(0, 1fr); gap: clamp(8px, 3svh, 28px); margin-bottom: auto; padding: 0; border: 0; }
+  .locales b { font-size: clamp(36px, 11vw, 56px); line-height: 1.05; letter-spacing: -.022em; }
+  .horario { grid-template-columns: minmax(0, 1fr); padding: 0; border: 0; }
+  .horario .dato { flex-direction: row; justify-content: space-between; align-items: baseline; padding-block: clamp(6px, 1.4svh, 14px); border-top: 1px solid rgb(28 28 28 / .32); }
+  .horario dt { order: 0; margin: 0; }
+  .fiestas { margin: 0; padding-top: clamp(6px, 1.4svh, 14px); border-top: 1px solid rgb(28 28 28 / .32); }
+  .carta { display: flex; flex-direction: column; }
+  .carta-texto { flex: 1; display: flex; flex-direction: column; }
+  .carta dl { flex: 1; align-content: space-evenly; margin-top: 8px; }
+  .carta dd { font-size: clamp(20px, 6vw, 25px); }
+  .carta .enlace { margin-left: 0; }
+  /* La foto, entera: su ancho sale del alto que dejan los reconocimientos */
+  #lo-ganado { justify-content: center; gap: 18px; }
+  #lo-ganado .foto { width: min(100%, calc((100svh - var(--cabecera) - var(--barra) - 156px) * .6667)); aspect-ratio: 2 / 3; }
+  #lo-ganado .ganado { align-self: start; gap: 6px; }
+  /* El mapa ocupa el alto que deja lo demás */
+  .casa { grid-template: auto minmax(180px, 1fr) / minmax(0, 1fr); }
+  .perro { width: 120px; margin-bottom: 8px; }
+  .terraza { margin-top: .4em; font-size: 1em; }
+  .contacto { gap: 0 20px; margin-top: 0; }
+  .mapa { align-self: stretch; contain: size; justify-content: center; }
+  .mapa img { flex: 0 1 min(380px, 82vw); min-height: 0; height: auto; object-fit: contain; }
+}
+/* Celular bajo (360 × 640, 375 × 667): se aprietan los márgenes para que el estado de dos renglones también quepa en la pantalla */
+@media (max-width: 760px) and (max-height: 700px) {
+  .barra { gap: 10px; }
+}
+/* Sin JavaScript no se pintan los locales, el horario ni el contacto: se esconde su sitio */
+@media (scripting: none) { .barra-datos, .contacto { display: none; } }
+/* Y en el celular la foto de la carta se queda en su pantalla: sin un ancho propio no se vería */
+@media (scripting: none) and (max-width: 760px) { .carta .foto { align-self: start; width: min(100%, 300px); } }

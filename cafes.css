@@ -1,0 +1,187 @@
+/* 1. El estante: siete etiquetas, una al lado de la otra y de borde a borde. Debajo queda la franja del botón y el contador.
+   Los tres tramos de cada una (quién y dónde, el empaque, el nombre con su sabor y su precio) se alinean entre todas. */
+#la-cosecha { padding-bottom: var(--barra); }
+.cosecha-cabeza { display: grid; grid-template-columns: auto minmax(0, 34em); justify-content: space-between; align-items: end; gap: 8px clamp(24px, 5vw, 88px); margin-top: 6px; }
+.cosecha-cabeza .titular-portada { font-size: clamp(44px, min(7vw, 12svh), 120px); padding-bottom: .1em; }
+.filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+@media (scripting: none) { .filtro { display: none; } }      /* las opciones las pinta cafes.js */
+.filtro-opciones { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.filtro-opciones button { flex: none; min-height: 44px; min-width: 44px; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .28em; white-space: nowrap; }
+.filtro-opciones [aria-pressed=true] { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+.estante { flex: 1; margin: 14px calc(var(--borde) * -1) 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto minmax(130px, 1fr) auto; }
+.estante li { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; background: var(--c); }
+.estante li:last-child { box-shadow: inset 0 1px rgb(28 28 28 / .2), inset 0 -1px rgb(28 28 28 / .2); }      /* Miski es casi blanco */
+.cafe { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; min-width: 0; --lado: clamp(10px, 1.1vw, 20px); padding: 16px var(--lado) 18px; text-decoration: none; font-size: clamp(18px, 1.4vw, 20px); line-height: 1.15; }
+.cafe:focus-visible { outline-offset: -6px; }
+.cafe-quien, .cafe-lugar, .cafe-nombre, .cafe-sabe { display: block; }
+.cafe-quien { font-size: 1.1em; }
+.cafe-lugar { margin: 6px 0 18px; }
+/* El empaque llena el alto que sobra, sin pasar del ancho de su etiqueta */
+.cafe-pack { position: relative; container-type: size; display: grid; place-items: center; }
+.cafe-pack .envase { width: min(88cqw, 100cqh * .72); transition: transform .7s var(--gota); }
+.cafe-pack .bolsa { width: min(80cqw, 100cqh * .59); }
+.cafe-nombre { margin-top: 18px; font-weight: 400; font-size: clamp(24px, 1.76vw, 36px); line-height: 1; letter-spacing: -.025em; }
+.cafe-sabe { margin-top: 6px; font-size: clamp(18px, 1.4vw, 20px); }
+/* El precio va al pie, a la misma altura en los siete. Usa también el margen derecho, para caber en un renglón donde se pueda */
+.cafe-pie { display: flex; flex-direction: column; }
+.cafe .precio { margin: auto calc(4px - var(--lado)) 0 0; padding-top: 12px; }
+.cafe .cifra { font-size: 1.35em; line-height: 1; letter-spacing: .02em; }      /* cuánto cuesta pesa más que cómo viene */
+@media (hover: hover) {
+  .cafe:hover .cafe-nombre { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
+  .cafe:hover .envase { transform: translateY(-8px); }
+  .filtro-opciones button:hover { text-decoration-color: currentColor; }
+}
+/* Al entrar, cada color cae a su sitio, uno detrás de otro. Una sola vez: al filtrar ya no (.visto lo pone cafes.js) */
+@media (prefers-reduced-motion: no-preference) {
+  .estante:not(.visto) li { animation: cae .8s var(--gota) calc(var(--n) * 50ms) both; }
+  .ficha[open] { animation: cae .7s var(--gota); }
+}
+@keyframes cae { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0 0 0); } }
+/* Con las siete en fila, hasta aquí el precio no cabe en un renglón o toca el borde: la cifra baja y el punto sobra */
+@media (min-width: 1021px) and (max-width: 1640px) { .cafe .separa { display: none; } .cafe .cifra { display: block; } }
+/* Ventana baja: se ajustan los márgenes para que el precio se vea sin desplazarse */
+@media (max-height: 800px) and (min-width: 761px) {
+  .estante { margin-top: 6px; grid-template-rows: auto minmax(90px, 1fr) auto; }
+  .cafe { padding-block: 10px 12px; }
+  .cafe-lugar { margin: 4px 0 10px; }
+  .cafe-nombre { margin-top: 10px; }
+  .cafe-sabe { margin-top: 3px; }
+  .cafe .precio { padding-top: 6px; }
+}
+/* Sin ancho para siete: la fila se desliza de lado y se detiene en cada café */
+@media (max-width: 1020px) {
+  .cosecha-cabeza { grid-template-columns: minmax(0, 1fr); line-height: 1.3; }
+  .cosecha-cabeza .titular-portada { padding-bottom: 0; }
+  .estante { grid-auto-columns: min(62vw, 270px); grid-template-rows: auto minmax(104px, 1fr) auto; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--tinta-cafe) transparent; }
+  .estante li { scroll-snap-align: start; }
+  .cafe { --lado: 20px; font-size: 18px; }
+  .cafe-sabe { font-size: 18px; }
+}
+@media (max-width: 350px) { .estante { grid-auto-columns: 70vw; } }      /* aquí con 62vw el precio no cabe en su renglón */
+/* La barra de desplazamiento es para quien usa ratón; con el dedo no hace falta */
+@media (max-width: 1020px) and (hover: none) { .estante { scrollbar-width: none; } .estante::-webkit-scrollbar { display: none; } }
+@media (max-width: 760px) {
+  .filtro { margin-top: 6px; }
+  .filtro p { flex: 1 0 100%; }
+  .filtro-opciones { flex-wrap: nowrap; gap: 0 18px; margin-inline: calc(var(--borde) * -1); padding-inline: var(--borde); overflow-x: auto; scrollbar-width: none; }
+  .filtro-opciones::-webkit-scrollbar { display: none; }
+  .filtro-opciones button:focus-visible { outline-offset: -2px; }      /* la fila se desliza y recorta lo que sobresale */
+  .estante { margin-top: 4px; }
+  .cafe { padding-block: 12px 14px; }
+  .cafe-lugar { margin: 4px 0 12px; }
+  .cafe-nombre { margin-top: 12px; }
+  .cafe-sabe { margin-top: 4px; }
+}
+/* Celular bajo: el mismo contenido, con menos aire */
+@media (max-width: 760px) and (max-height: 700px) {
+  .cosecha-cabeza { row-gap: 2px; margin-top: 0; line-height: 1.2; }
+  .estante { grid-template-rows: auto minmax(70px, 1fr) auto; }
+  .filtro, .estante { margin-top: 0; }
+  .cafe { padding-block: 8px 10px; }
+  .cafe-lugar { margin-bottom: 6px; }
+  .cafe-nombre { margin-top: 6px; }
+  .cafe .precio { padding-top: 6px; }
+}
+
+/* 2. Cómo se pide. El titular va arriba, como en las demás pantallas; abajo, los pasos y las dos salidas, que terminan a la misma altura. */
+#como-se-pide .mitades { align-items: end; }
+.pasos { counter-reset: paso; font-size: clamp(20px, min(1.7vw, 3svh), 28px); line-height: 1.2; }
+.pasos li { counter-increment: paso; display: grid; grid-template-columns: 1.9em minmax(0, 1fr); align-items: baseline; padding: .5em 0 .6em; border-top: 1px solid rgb(28 28 28 / .32); }
+.pasos li:last-child { border-bottom: 1px solid rgb(28 28 28 / .32); }
+.pasos li::before { content: counter(paso); font: 400 var(--rotulo)/1 var(--mono); }
+.salidas li { padding: .8em 0 .5em; border-top: 1px solid rgb(28 28 28 / .32); }
+.salidas li:last-child { border-bottom: 1px solid rgb(28 28 28 / .32); }
+.salidas h3 { font-size: clamp(24px, min(2.2vw, 4svh), 36px); line-height: 1.1; letter-spacing: -.012em; }
+.salidas .enlace { padding-block: 8px; line-height: 1.2; }
+@media (max-width: 760px) {
+  #como-se-pide .mitades { grid-template-rows: auto; align-content: space-between; gap: 36px; }
+  .pasos { font-size: 24px; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  #como-se-pide .mitades { gap: 20px; }
+  .pasos { font-size: 20px; }
+  .salidas li { padding: .5em 0 .2em; }
+}
+
+/* La ficha de un café: una pantalla entera sobre su color. A la izquierda lo que se lee: la etiqueta, la compra y después el detalle;
+   en el medio, el empaque; a la derecha, sus fotos. Si algo no cabe, se desliza, pero la compra se ve desde que se abre. */
+html:has(.capitulo):has(.ficha[open]) { background: var(--color-ficha); }        /* el hueco de la barra de desplazamiento */
+.ficha { width: 100%; height: 100%; background: var(--c); overflow-y: auto; }
+.ficha[open] { display: flex; flex-direction: column; }
+.ficha-barra { position: sticky; z-index: 2; top: 0; flex: none; display: flex; align-items: center; gap: clamp(10px, 3.4vw, 24px); height: var(--cabecera); white-space: nowrap; padding-inline: var(--borde); background: inherit; }
+.ficha-barra .cerrar { margin-left: auto; }
+.ficha-cuerpo {
+  flex: 1; padding: var(--aire) var(--borde) 32px; display: grid; gap: 0 clamp(24px, 3.6vw, 60px);
+  grid-template: "cabeza pack fotos" auto "pedir pack fotos" auto "detalle pack fotos" 1fr / minmax(0, 1.5fr) minmax(0, .92fr) minmax(0, .8fr);
+}
+.fotos-0 { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 0; }
+.ficha-cabeza { grid-area: cabeza; }
+.ficha-quien { margin-bottom: 4px; font-size: clamp(24px, 2.2vw, 36px); line-height: 1.1; letter-spacing: -.012em; }
+.ficha-quien a { padding: 11px 13px; margin-inline: -13px; text-underline-offset: .16em; }   /* más zona de toque, sin mover el texto */
+.ficha-quien a:focus-visible { outline-offset: -10px; }      /* rodea el nombre sin meterse bajo la barra ni cruzar el lugar */
+.ficha .titular-portada { margin: .18em 0 .2em; font-size: clamp(44px, min(7vw, 12.4svh), 120px); }
+.ficha-sabe { font-size: clamp(22px, 1.9vw, 32px); line-height: 1.2; }
+.ficha-pack { grid-area: pack; container-type: size; display: grid; place-items: center; font-size: 1.6em; }
+.ficha-pack .envase { width: min(100cqw, 92cqh * .72); }
+.ficha-pack .bolsa { width: min(100cqw, 92cqh * .59); }
+.fotos-0 .envase { width: min(100cqw, 86cqh * .59); }
+.ficha-fotos { grid-area: fotos; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 12px; min-height: 420px; }
+.ficha-detalle { grid-area: detalle; padding-top: clamp(14px, 2.6svh, 28px); }
+.ficha-detalle .texto { max-width: 54ch; }
+.ficha-detalle .texto p + p { margin-top: .55em; }
+.ficha-datos { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px clamp(20px, 2.4vw, 40px); margin-bottom: clamp(14px, 2.4svh, 24px); }
+.ficha-pedir { grid-area: pedir; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-block: 14px; border-block: 1px solid rgb(28 28 28 / .5); }
+.ficha-pedir p { line-height: 1.2; }
+.ficha-pedir .mono { display: inline-block; margin-right: 10px; white-space: nowrap; }
+.ficha-pedir .boton { flex: none; }
+.ficha-pedir b { white-space: nowrap; font-size: 1.5em; font-weight: 400; }
+@media (hover: hover) { .ficha-quien a:hover { text-decoration-thickness: 2px; } }
+@media (max-height: 700px) and (min-width: 761px) {
+  .ficha-cuerpo { padding-bottom: 20px; }
+  .ficha-detalle { padding-top: 10px; line-height: 1.3; }
+  .ficha-pedir { margin-top: 10px; padding-block: 8px; }
+}
+/* Pantallas de pie: quién, nombre y sabor; la compra; el empaque; los datos y la historia, y al final las fotos */
+@media (max-width: 760px), (max-width: 1020px) and (orientation: portrait) {
+  .ficha-cuerpo { flex: none; display: flex; flex-direction: column; gap: 22px; padding-bottom: 28px; }
+  .ficha-pack { container-type: normal; padding-block: 4px; }
+  .ficha-pack .caja { width: min(56vw, 300px); }
+  .ficha-pack .bolsa { width: min(50vw, 280px); }
+  .ficha-detalle { padding-top: 0; }
+  .ficha-fotos { min-height: 0; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .ficha-fotos .foto { aspect-ratio: 4 / 5; }
+  .fotos-1 .ficha-fotos .foto { aspect-ratio: 4 / 3; }
+  .ficha-fotos figcaption { padding-inline: 10px; }
+  .ficha-pedir { margin-top: 0; }
+  .ficha-pedir .boton { padding-inline: 20px; }
+}
+
+/* El pedido. Lo que falta se marca con línea gruesa y un aviso en tinta: la paleta no tiene rojo (marca/WEB.md, sección 6). */
+.pedido { width: min(480px, 100vw); height: 100dvh; margin: 0 0 0 auto; padding: 14px clamp(20px, 5vw, 32px) max(28px, env(safe-area-inset-bottom)); background: var(--papel); overflow-y: auto; }
+.pedido-cabeza { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.pedido h2 { font-size: 38px; line-height: 1.05; letter-spacing: -.02em; }
+.pedido-vacio .boton { margin-top: 18px; }
+.pedido form { display: grid; gap: 18px; }
+.pedido-lista li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 0 14px; align-items: center; padding: 12px 0; border-top: 1px solid rgb(28 28 28 / .25); }
+.pedido-lista i { grid-row: 1 / span 4; align-self: stretch; background: var(--c); box-shadow: inset 0 0 0 1px rgb(28 28 28 / .2); }
+.pedido-lista div > span:first-child { display: block; line-height: 1.2; }
+.pedido-lista b { display: block; margin-bottom: 2px; font-weight: 400; font-size: 1.35em; line-height: 1.1; letter-spacing: -.012em; }
+.pedido-lista small { display: block; }
+.pedido-suma, .pedido-tope { grid-column: 2 / -1; margin-top: 6px; }
+.pedido-tope { line-height: 1.25; }
+.pedido-tope a { padding-block: 11px; }
+.cantidad { display: flex; align-items: center; }
+.cantidad button { width: 44px; height: 44px; font-size: 24px; line-height: 1; box-shadow: inset 0 0 0 1px rgb(28 28 28 / .4); }
+[data-cambio][aria-disabled=true] { opacity: .4; cursor: default; }
+.cantidad span { width: 36px; text-align: center; }
+/* Celular: la cifra baja a su propio renglón y el punto sobra */
+@media (max-width: 420px) { .pedido-lista .separa { display: none; } .pedido-lista .cifra { display: block; } }
+@media (max-width: 359px) { .cantidad { grid-column: 2; margin-top: 8px; } }
+.pedido-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; border-top: 1px solid var(--tinta); }
+.pedido-total b { font-weight: 400; font-size: 1.5em; }
+.opcion { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.opcion input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--tinta); }
+.campo { display: grid; gap: 6px; }
+.campo input { min-height: 48px; padding: 6px 12px; background: var(--papel); border: 1px solid rgb(28 28 28 / .6); border-radius: 0; }
+.campo input[aria-invalid=true] { border: 3px solid var(--tinta); }
+#copiar-pedido { justify-self: center; }

@@ -1,0 +1,101 @@
+/* Suscripción. Lo común (pantallas, empaque recortado, botón, precio) está en base.css. */
+
+/* 1. La suscripción: a la izquierda, la frase que se completa; a la derecha, las tres bolsas sobre su color */
+.casa { flex: 1; display: grid; grid-template: "cabeza bolsas" auto "frase bolsas" 1fr / minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(14px, 3.4svh, 36px) clamp(28px, 6vw, 104px); }
+.casa-cabeza { grid-area: cabeza; margin-top: 6px; }
+.casa .titular-portada { font-size: clamp(44px, min(7vw, 13svh), 120px); }
+.bajada { margin-top: .7em; font-size: 1.1em; line-height: 1.25; }
+#form-suscripcion { grid-area: frase; align-self: end; }
+.carta { margin-bottom: .7em; font-size: clamp(22px, min(2.05vw, 4svh), 34px); line-height: 1.65; letter-spacing: -.012em; }
+.carta select, .carta input { appearance: none; min-height: 44px; max-width: 100%; padding: 0 .1em; background: transparent; border: 0; border-bottom: 1px solid var(--tinta); border-radius: 0; line-height: 1.2; }
+.carta select { cursor: pointer; padding-right: .9em; field-sizing: content; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231c1c1c' stroke-width='1.4'/%3E%3C/svg%3E") right .1em center / .5em no-repeat; }
+.carta select option { font-size: 18px; background: var(--papel); }
+/* El campo crece con lo que se escribe: «San Juan de Lurigancho» se lee entero. Donde el navegador no sabe hacerlo, el distrito es más ancho. */
+.carta input { width: 6.4em; }
+.carta input[name=distrito] { width: 9.5em; }
+@supports (field-sizing: content) { .carta input[name] { field-sizing: content; width: auto; min-width: 6.4em; } }
+.carta input::placeholder { color: var(--tinta-cafe); opacity: 1; }
+/* Lo que falta se marca con línea gruesa y un aviso en tinta: la paleta no tiene rojo (marca/WEB.md, sección 6) */
+.carta [aria-invalid=true] { border-bottom: 3px solid var(--tinta); }
+.aviso-error { margin-bottom: 12px; }
+.nota { margin-top: 10px; }
+
+/* Los tres tramos de cada bolsa (quién, el empaque, el nombre con su precio) se alinean entre todas */
+.bolsas { grid-area: bolsas; align-self: end; }
+.bolsas ul { margin-top: 12px; display: grid; grid-template: auto auto auto / repeat(3, minmax(0, 1fr)); }
+.bolsas li { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; background: var(--c); }
+.pieza { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; padding: 14px clamp(8px, 1.1vw, 18px) 16px; text-decoration: none; line-height: 1.15; }
+.pieza:focus-visible { outline-offset: -6px; }
+.pieza-quien { font-size: clamp(18px, 1.3vw, 20px); }
+.pieza-quien small { display: block; margin-top: 5px; line-height: 1.25; }
+.pieza-pack { margin-block: clamp(14px, 3svh, 32px); }
+.pieza-pack .envase { width: min(100%, 24svh); margin-inline: auto; transition: transform .7s var(--gota); }
+.pieza b { display: block; margin-bottom: 6px; font-weight: 400; font-size: clamp(21px, 1.76vw, 32px); line-height: 1; letter-spacing: -.02em; }
+@media (hover: hover) {
+  .pieza:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
+  .pieza:hover .envase { transform: translateY(-8px); }
+}
+/* Tableta de pie: una cosa debajo de la otra */
+@media (min-width: 761px) and (max-width: 1020px) and (orientation: portrait) {
+  .casa { grid-template: "cabeza" auto "frase" 1fr "bolsas" auto / minmax(0, 1fr); }
+  #form-suscripcion { align-self: center; }
+  .carta { font-size: 28px; }
+  .pieza-pack { margin-block: 14px; }
+  .pieza-pack .envase { width: min(100%, 11svh); }
+}
+/* En el celular la frase tiene su propia pantalla (data-aparte) y aquí quedan las bolsas */
+@media (max-width: 760px) {
+  .casa { grid-template: "cabeza" auto "bolsas" 1fr / minmax(0, 1fr); }
+  .bolsas { margin-inline: calc(var(--borde) * -1); }
+  .bolsas > p { padding-inline: var(--borde); }
+  #form-suscripcion { margin-block: auto; }
+  .carta { font-size: clamp(24px, 7vw, 30px); }
+}
+@media (max-width: 760px) and (max-height: 700px) { .pieza-pack { margin-block: 10px; } .pieza-pack .envase { width: min(100%, 10svh); } }
+@media (max-width: 340px) { .pieza { padding-inline: 7px; } .pieza b { font-size: 19px; } }      /* «Vidurrizaga» cabe en su bolsa */
+
+/* 2. ¿Cómo lo preparas? Una columna por forma de preparar */
+.preparas-cabeza p { margin-top: .6em; }
+.metodos { margin-block: auto; padding-block: 20px; display: grid; }
+.metodos, .par { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(16px, 2.6vw, 44px); }
+.par { display: grid; align-items: start; }
+.par h3 { padding-bottom: 10px; font-size: clamp(20px, 1.76vw, 28px); line-height: 1.1; letter-spacing: -.012em; }
+.par li { border-top: 1px solid rgb(28 28 28 / .25); }
+.par { --pack: 42px; }                   /* alto del empaque; su fondo, del color del café, mide 6 px más */
+.par a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding-block: 4px; line-height: 1.15; text-decoration: none; }
+.par i { display: grid; place-items: center; width: calc(var(--pack) * .84); height: calc(var(--pack) + 6px); background: var(--c); box-shadow: inset 0 0 0 1px rgb(28 28 28 / .12); }
+.par .envase { height: var(--pack); }
+.par b { font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+@media (hover: hover) { .par a:hover b { text-decoration-thickness: 2px; } }
+.falta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 32px; }
+.falta p:first-child { max-width: 60ch; }
+/* Sin ancho para nombre y precio en el mismo renglón, el precio baja */
+@media (max-width: 1100px) {
+  .par a { grid-template-columns: auto minmax(0, 1fr); row-gap: 2px; }
+  .par i { grid-row: 1 / 3; }
+  .par b { align-self: end; }
+  .par .precio { grid-column: 2; align-self: start; }
+}
+/* En el celular las columnas empiezan arriba, a la misma altura en sus dos pantallas */
+.repite { display: none; }
+@media (max-width: 760px) {
+  .repite { display: block; }
+  .metodos { margin-top: 0; padding-block: 24px 0; grid-template-columns: minmax(0, 1fr); }
+  .pantalla > .par { margin-block: 24px auto; }
+  .falta { padding-top: 12px; }
+}
+@media (max-width: 760px) and (min-height: 760px) { .par { --pack: 54px; } }
+
+/* Ventana baja: el texto va al lado del titular y la línea del final, en un renglón. Así entra con la puerta y el pie. */
+@media (min-width: 761px) and (max-height: 860px) {
+  .preparas-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 32px; }
+  .preparas-cabeza p { margin-top: 0; }
+  .metodos { padding-block: 8px; }
+  .par h3 { padding-bottom: 6px; }
+  .par { --pack: 36px; }
+  .par a { min-height: 44px; padding-block: 1px; }
+  .falta p:first-child { max-width: none; }
+}
+
+/* Sin JavaScript no hay bolsas ni opciones que elegir, y la frase no se podría enviar */
+@media (scripting: none) { #form-suscripcion, .bolsas, .metodos, .repite { display: none; } .falta { margin-top: 20px; } }

@@ -1,0 +1,160 @@
+/* Cinco pantallas: la cadena sobre los cafetales, los años en papel, Chiara Nicolini en cartón, los tres datos en mármol y los
+   valores en papel. La cadena y los años comparten el trazo: un hilo con un punto por eslabón. */
+
+/* 1. Qué es Punto. La foto sale por la derecha y se funde con el mármol hacia el texto y hacia abajo. */
+#que-es { isolation: isolate; }
+#que-es .foto { position: absolute; z-index: -1; inset: 0 0 0 auto; width: 62%; background: none; }
+#que-es .foto img { object-position: 50% 40%; mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / .46) 41%, #000 78%); }
+#que-es .foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(25 43 36 / .8), rgb(25 43 36 / .68) calc(var(--cabecera) + 50px), rgb(25 43 36 / .2) 34%, rgb(25 43 36 / .3) 46%, rgb(25 43 36 / .88) 66%, var(--marmol)); }
+#que-es figcaption { z-index: 1; inset: calc(var(--cabecera) + var(--aire)) var(--borde) auto auto; padding: 0; background: none; }
+#que-es h1 { max-width: 10.5em; }
+.cadena { --punto: 11px; --renglon: clamp(46px, 7svh, 62px); width: min(100%, clamp(700px, 61vw, 1040px)); }      /* la frase más larga cabe en un renglón */
+.cadena li { position: relative; padding-left: 34px; }
+/* El hilo une el centro de cada punto con el del siguiente; el último no tiene a quién seguir */
+.cadena li::before { content: ''; position: absolute; left: 0; top: calc(var(--renglon) / 2 - var(--punto) / 2); width: var(--punto); height: var(--punto); border-radius: 50%; border: 1px solid currentColor; }
+.cadena li:not(:last-child)::after { content: ''; position: absolute; left: calc(var(--punto) / 2 - .5px); top: calc(var(--renglon) / 2 + var(--punto) / 2); height: calc(100% - var(--punto)); width: 1px; background: currentColor; opacity: .6; }
+.cadena li:last-child::before { background: currentColor; }
+.cadena a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 24px; min-height: var(--renglon); text-decoration: none; }
+.cadena span { font-size: clamp(23px, min(2.1vw, 3.7svh), 33px); line-height: 1.15; letter-spacing: -.012em; text-wrap: balance; }
+.cadena small { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .4em; }
+@media (hover: hover) { .cadena a:hover small { text-decoration-thickness: 2px; } }
+/* A la altura del botón Siguiente, como los datos de esquina */
+.video { position: absolute; left: var(--borde); bottom: calc((var(--barra) - 44px) / 2); }
+
+/* 2. La historia: el año en grande y el hecho debajo. 2026 tiene dos hechos y lleva la columna más ancha. */
+.hitos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.4fr); width: 100%; }
+.hitos li { position: relative; padding: 26px clamp(14px, 1.8vw, 30px) 0 0; }
+.hitos li::before { content: ''; position: absolute; left: 0; top: -5px; width: 11px; height: 11px; border-radius: 50%; border: 1px solid currentColor; }
+.hitos li:not(:last-child)::after { content: ''; position: absolute; left: 11px; right: 0; top: 0; height: 1px; background: currentColor; opacity: .5; }
+.hitos li:last-child::before { background: currentColor; }
+.hitos li:last-child { padding-right: 0; }
+.hitos b { display: block; font-size: clamp(56px, 7.2vw, 124px); line-height: .95; letter-spacing: -.04em; font-weight: 400; }
+.hitos p { margin-top: .8em; line-height: 1.3; }
+
+/* 3. Chiara Nicolini. Al lado, las dos cajas que fueron al mundial, cada una sobre su color y a todo el alto. Sus tres tramos
+   (quién y dónde, el empaque, el nombre con su precio) se alinean entre las dos. */
+.cajas { display: grid; grid-template: auto minmax(0, 1fr) auto / repeat(2, minmax(0, 1fr)); }
+.cajas li { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; background: var(--c); }
+.caja-cafe { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; padding: 16px clamp(12px, 1.4vw, 22px) 18px; text-decoration: none; line-height: 1.15; }
+.caja-cafe:focus-visible { outline-offset: -6px; }
+.caja-cafe .mono, .caja-cafe .precio, .caja-quien { display: block; }
+.caja-quien { margin-bottom: 5px; }
+.caja-pack { align-self: center; margin-block: clamp(12px, 3svh, 32px); }
+.caja-pack .envase { width: min(86%, 34svh); margin-inline: auto; transition: transform .7s var(--gota); }
+.caja-cafe b { display: block; margin-bottom: 6px; font-weight: 400; font-size: clamp(26px, 2.4vw, 40px); line-height: 1; letter-spacing: -.02em; }
+@media (hover: hover) {
+  .caja-cafe:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
+  .caja-cafe:hover .envase { transform: translateY(-8px); }
+}
+.quien .titular { margin: .12em 0 .5em; }
+.quien p:not(.mono) { max-width: 54ch; }
+.quien p + p:not(.mono), .logro { margin-top: .75em; }
+.logro p a { padding-block: 11px; }       /* más zona de toque, sin mover el texto */
+.logro .enlace { margin-top: .3em; }
+@media (hover: hover) { .logro p a:hover { text-decoration-thickness: 2px; } }
+
+/* 4. Por qué: la frase, lo que falta y tres datos */
+.firma { margin-bottom: 20px; }      /* nunca toca las cifras, aunque la ventana sea baja */
+.firma .titular { font-size: clamp(44px, 7vw, 112px); line-height: .95; letter-spacing: -.03em; }
+.firma p { max-width: 54ch; margin-top: .8em; font-size: 1.2em; line-height: 1.3; }
+.cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(20px, 3.4vw, 60px); }
+.cifras li { border-top: 1px solid rgb(243 241 234 / .4); padding-top: 10px; }
+.cifras .grande b { font-size: clamp(72px, min(11vw, 24svh), 200px); line-height: 1; letter-spacing: -.045em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.cifras p { margin-top: 6px; font-size: 1.2em; line-height: 1.25; }
+
+/* 5. Cómo trabajamos. Los tres valores se apoyan abajo, sobre la puerta. */
+.valores.medio { margin-block: auto 0; }
+.valores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(20px, 3.4vw, 60px); width: 100%; }
+.valores li { border-top: 1px solid rgb(28 28 28 / .32); padding-top: 12px; }
+.valores h3 { font-size: clamp(30px, 3.6vw, 58px); line-height: 1.05; letter-spacing: -.022em; }
+.valores p { margin-top: .5em; max-width: 26ch; font-size: 1.2em; line-height: 1.3; }
+
+/* Tableta de pie: las cajas van debajo del texto, a todo el ancho; cada cifra y cada valor, en su renglón */
+@media (min-width: 761px) and (max-width: 1020px) and (orientation: portrait) {
+  #chiara-nicolini .mitades { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .caja-pack .envase { width: min(70%, 17.5svh); }
+  .cifras, .valores { grid-template-columns: minmax(0, 1fr); }
+  .cifras li, .valores li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; }
+  .cifras li { padding-bottom: 14px; }
+  .cifras .grande b { grid-row: 1 / 3; font-size: 132px; }
+  .cifras p { align-self: end; }
+  .valores { row-gap: 40px; }
+  .valores h3 { font-size: 44px; }
+  .valores p { margin-top: .2em; }
+}
+/* De 1020 px para abajo, cinco columnas ya no dan para leer: los años bajan por el hilo, uno por renglón */
+@media (max-width: 1020px) {
+  .hitos { grid-template-columns: minmax(0, 1fr); }
+  .hitos li { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); align-items: start; padding: 0 0 36px 34px; }
+  .hitos li:last-child { padding-bottom: 0; }
+  .hitos li::before { top: calc(.95 * var(--anio) / 2 - 5px); }
+  .hitos li:not(:last-child)::after { left: 5px; right: auto; top: calc(.95 * var(--anio) / 2 + 6px); width: 1px; height: calc(100% - 11px); }
+  .hitos { --anio: 72px; }
+  .hitos b { font-size: var(--anio); }
+  .hitos p { margin-top: .7em; }
+}
+@media (max-width: 760px) {
+  /* Los cafetales, a todo el ancho y detrás del titular. La cadena mide unos 330 px: el velo se cierra antes de llegar a ella. */
+  #que-es .foto { width: 100%; }
+  #que-es .foto img { height: 78%; object-position: 72% 40%; mask-image: linear-gradient(90deg, rgb(0 0 0 / .3), rgb(0 0 0 / .5) 66%, #000 90%), linear-gradient(#000 60%, transparent); mask-composite: intersect; }
+  #que-es .foto::after { background: linear-gradient(rgb(25 43 36 / .82), rgb(25 43 36 / .66) calc(var(--cabecera) + 60px), rgb(25 43 36 / .62) calc(100% - 520px), rgb(25 43 36 / .88) calc(100% - 390px), var(--marmol) calc(100% - 220px)); }
+  /* El pie de la foto, a la derecha y en su propio renglón: pegado al rótulo parecía la dirección de Punto */
+  #que-es figcaption { inset: calc(var(--cabecera) + var(--aire) + 3em) var(--borde) auto; text-align: right; }
+  #que-es h1 { padding-block: 30px 14px; }
+  /* Cada línea lleva su capítulo debajo; el punto queda a la altura de la frase */
+  .cadena { --renglon: 34px; }
+  .cadena li { padding: 0 0 6px 26px; }
+  .cadena a { grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 50px; padding-top: 5px; }
+  .cadena span { font-size: 19px; line-height: 1.2; }
+  .video { position: static; margin-top: 4px; align-self: flex-start; }
+
+  .hitos { --anio: 46px; }
+  .hitos li { grid-template-columns: 104px minmax(0, 1fr); padding: 0 0 clamp(12px, 3svh, 30px) 26px; }
+  .hitos p { margin-top: .45em; line-height: 1.25; }
+
+  /* Las dos cajas y lo que se dice de ellas tienen su propia pantalla (data-aparte) */
+  #chiara-nicolini .mitades { grid-template: auto / minmax(0, 1fr); }
+  .quien p:not(.mono) { font-size: 1.2em; }
+  #los-dos-cafes { gap: 12px; }
+  .cajas { flex: 1; margin-inline: calc(var(--borde) * -1); }
+  .caja-cafe { padding-inline: 14px; }
+  .caja-pack .envase { width: min(86%, 22svh); }
+  /* En media pantalla, el precio baja a su renglón */
+  .caja-cafe .separa { display: none; }
+  .caja-cafe .cifra { display: block; }
+  #los-dos-cafes .logro { margin: 0; }
+
+  .valores { grid-template-columns: minmax(0, 1fr); }
+  .cifras { grid-template-columns: minmax(0, 1fr); margin-top: auto; }
+  /* Cada cifra, en su renglón: el número a la izquierda y lo que dice a la derecha */
+  .cifras li { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-content: center; gap: 0 14px; padding-block: 6px 10px; }
+  .cifras .grande b { grid-row: 1 / 3; align-self: center; font-size: clamp(56px, min(21vw, 12svh), 104px); }
+  .cifras p { align-self: end; margin: 0; font-size: 1em; }
+  .valores { gap: clamp(14px, 4svh, 36px); }
+  .valores h3 { font-size: 34px; }
+}
+/* Celular bajo o angosto: los cinco años entran en una pantalla, y el velo se ordena para una ventana corta */
+@media (max-width: 760px) and (max-height: 700px) {
+  .hitos { --anio: 36px; }
+  .hitos li { grid-template-columns: 80px minmax(0, 1fr); padding: 0 0 12px 22px; }
+  .hitos p { margin-top: .3em; line-height: 1.2; }
+  #historia .titular { margin-bottom: 12px; }
+  #que-es .foto::after { background: linear-gradient(rgb(25 43 36 / .82), rgb(25 43 36 / .6) 24%, rgb(25 43 36 / .84) 50%, var(--marmol) 76%); }
+  #que-es h1 { padding-block: 26px 10px; }
+  #que-es figcaption { top: calc(var(--cabecera) + var(--aire) + 1.9em); }
+  .quien p:not(.mono) { font-size: 1.1em; }
+  .caja-cafe { padding-block: 10px 12px; }
+  .caja-pack { margin-block: 10px; }
+  .caja-pack .envase { width: min(100%, 14svh); }
+  .firma .titular { font-size: 32px; line-height: 1.02; }
+  .firma p { font-size: 1em; }
+  .valores h3 { font-size: 30px; }
+  .valores p { margin-top: .3em; font-size: 1.1em; }
+  .cadena li { padding-bottom: 0; }
+}
+/* Celular echado: la cadena sube hasta lo claro de la foto, así que el velo la cubre entera */
+@media (max-height: 559px) {
+  #que-es .foto::after { background: linear-gradient(rgb(25 43 36 / .76), rgb(25 43 36 / .8) 50%, var(--marmol)); }
+}
+/* Sin JavaScript no hay años, cajas ni valores: sus pantallas quedarían con solo el titular */
+@media (scripting: none) { #historia, .cajas, #como-trabajamos { display: none; } }

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cafés: a qué sabe el café peruano | Punto Café</title>
+<meta name="description" content="Siete cafés peruanos de Cusco, Amazonas y Pasco, con el nombre de quien los cultivó y la mezcla de la casa. Se piden por WhatsApp.">
+<!-- Es una propuesta de Folio: no debe aparecer en buscadores -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f5f2">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:title" content="Cafés: a qué sabe el café peruano | Punto Café">
+<meta property="og:description" content="Siete cafés peruanos de Cusco, Amazonas y Pasco, con el nombre de quien los cultivó y la mezcla de la casa. Se piden por WhatsApp.">
+<link rel="icon" href="fotos/2025/03/cropped-icon-d@2x-192x192.png">
+<link rel="stylesheet" href="letras/letras.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="cafes.css">
+</head>
+<body data-capitulo="1">
+<noscript>
+  <nav class="sin-js" aria-label="Capítulos">
+    <p class="mono">Propuesta de Folio. No es la web oficial de Punto Café.</p>
+    <p><a href="index.html">Portada</a> <a href="cafes.html">Cafés</a> <a href="productores.html">Productores</a> <a href="lab.html">Punto Lab</a> <a href="cafeteria.html">Punto Café</a> <a href="suscripcion.html">Suscripción</a> <a href="nosotros.html">Nosotros</a></p>
+    <p>Para ver esta página completa, activa JavaScript.</p>
+  </nav>
+</noscript>
+<main class="capitulo" id="contenido">
+<!-- El filtro, el estante y la ficha los pinta cafes.js; el pedido, pedido.js -->
+<section class="pantalla" id="la-cosecha" data-tono="claro" aria-labelledby="t-cosecha">
+  <p class="mono">01 · Cafés</p>
+  <div class="cosecha-cabeza">
+    <h1 class="titular-portada" id="t-cosecha">La cosecha</h1>
+    <div>
+      <p>Siete cafés peruanos, tostados en Lima. Seis llevan primero el nombre de quien los cultivó; el séptimo, Miski, es la mezcla de la casa.</p>
+      <div class="filtro" role="group" aria-labelledby="t-filtro">
+        <p id="t-filtro">¿Cómo lo preparas?</p>
+        <div class="filtro-opciones"></div>
+        <p class="oculto" id="resultado-filtro" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+  <ul class="estante"></ul>
+</section>
+
+<section class="pantalla carton" id="como-se-pide" data-tono="claro" aria-labelledby="t-pide">
+  <h2 class="titular" id="t-pide">Se pide por WhatsApp</h2>
+  <div class="mitades">
+    <ol class="pasos">
+      <li>Eliges tus cafés.</li>
+      <li>Nos llega tu pedido por WhatsApp.</li>
+      <li>Lo recoges en Miraflores o te lo enviamos.</li>
+    </ol>
+    <ul class="salidas">
+      <li><h3>¿Lo quieres todos los meses?</h3> <a class="enlace" href="suscripcion.html">Suscripción</a></li>
+      <li><h3>¿Es para tu negocio?</h3> <a class="enlace" href="lab.html#negocio">Café para hoteles, restaurantes, cafeterías y oficinas</a></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<dialog class="ficha" aria-labelledby="ficha-nombre">
+  <div class="ficha-barra mono">
+    <p class="ficha-cual" aria-live="polite"></p>
+    <a class="ficha-anterior enlace" href="#">Anterior</a>
+    <a class="ficha-siguiente enlace" href="#">Siguiente</a>
+    <button class="cerrar mono" type="button">Cerrar</button>
+  </div>
+  <article class="ficha-cuerpo"></article>
+</dialog>
+
+<dialog class="pedido" aria-labelledby="t-pedido">
+  <div class="pedido-cabeza">
+    <h2 id="t-pedido">Tu pedido</h2>
+    <button class="cerrar mono" type="button">Cerrar</button>
+  </div>
+  <p class="oculto" id="pedido-dice" aria-live="polite"></p>
+  <div class="pedido-vacio">
+    <p>Todavía no eliges ningún café.</p>
+    <button class="boton" type="button" id="ir-a-cafes">Ver los cafés</button>
+  </div>
+  <form id="form-pedido" novalidate>
+    <ul class="pedido-lista"></ul>
+    <p class="pedido-total"><span>Total</span> <b></b></p>
+    <fieldset>
+      <legend>¿Cómo lo recibes?</legend>
+      <label class="opcion"><input type="radio" name="entrega" value="recojo" checked> Lo recojo en Calle Piura 1251, Miraflores</label>
+      <label class="opcion"><input type="radio" name="entrega" value="envio"> Envío a domicilio</label>
+    </fieldset>
+    <label class="campo" id="campo-distrito" hidden>Distrito
+      <input type="text" name="distrito" autocomplete="address-level2" required>
+    </label>
+    <p class="nota" id="nota-envio" hidden>El costo del envío te lo confirmamos en el chat.</p>
+    <label class="campo">Tu nombre
+      <input type="text" name="nombre" autocomplete="name" required>
+    </label>
+    <p class="aviso-error" id="falta-pedido" role="alert" hidden></p>
+    <button class="boton ancho" type="submit">Enviar pedido por WhatsApp</button>
+    <button class="enlace" type="button" id="copiar-pedido">Copiar el pedido</button>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<script src="cafes.js"></script>
+<script src="pedido.js"></script>
+</body>
+</html>

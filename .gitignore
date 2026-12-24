@@ -1,0 +1,5 @@
+# Se sube solo lo que el sitio necesita para verse.
+# Quedan fuera los documentos de trabajo y el libro de marca, las capturas de prueba y las fotos tal como se descargaron.
+marca/
+capturas/
+fotos/originales/

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suscripción: café peruano en tu casa | Punto Café</title>
+<meta name="description" content="Te llevamos café peruano recién tostado. Dinos cómo lo preparas en casa y te decimos cuál llevar. Se pide por WhatsApp.">
+<!-- Es una propuesta de Folio: no debe aparecer en buscadores -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#d8cec6">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:title" content="Suscripción: café peruano en tu casa | Punto Café">
+<meta property="og:description" content="Te llevamos café peruano recién tostado. Dinos cómo lo preparas en casa y te decimos cuál llevar. Se pide por WhatsApp.">
+<link rel="icon" href="fotos/2025/03/cropped-icon-d@2x-192x192.png">
+<link rel="stylesheet" href="letras/letras.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="suscripcion.css">
+</head>
+<body data-capitulo="5">
+<noscript>
+  <nav class="sin-js" aria-label="Capítulos">
+    <p class="mono">Propuesta de Folio. No es la web oficial de Punto Café.</p>
+    <p><a href="index.html">Portada</a> <a href="cafes.html">Cafés</a> <a href="productores.html">Productores</a> <a href="lab.html">Punto Lab</a> <a href="cafeteria.html">Punto Café</a> <a href="suscripcion.html">Suscripción</a> <a href="nosotros.html">Nosotros</a></p>
+    <p>Para ver esta página completa, activa JavaScript.</p>
+  </nav>
+</noscript>
+<main class="capitulo" id="contenido">
+<!-- Las opciones de la frase, las tres bolsas y los cafés de cada columna los pinta suscripcion.js, con los datos de config.js -->
+<section class="pantalla carton" id="la-suscripcion" data-tono="claro" aria-labelledby="t-casa">
+  <p class="mono">05 · Suscripción</p>
+  <div class="casa">
+    <div class="casa-cabeza">
+      <h1 class="titular-portada" id="t-casa">Tiene casa</h1>
+      <p class="bajada">La tuya. Te llevamos café peruano recién tostado.</p>
+    </div>
+    <form id="form-suscripcion" data-aparte="la-frase" data-aparte-nombre="Tu suscripción" aria-label="Tu suscripción" novalidate>
+      <p class="carta">
+        Hola, Punto. Quiero recibir
+        <label><span class="oculto">Café</span><select name="cafe"></select></label>
+        en casa. Lo preparo en
+        <label><span class="oculto">Forma de preparar</span><select name="metodo"></select></label>.
+        Me llamo
+        <label><span class="oculto">Tu nombre</span><input name="nombre" type="text" autocomplete="given-name" placeholder="tu nombre" required></label>
+        y vivo en
+        <label><span class="oculto">Tu distrito</span><input name="distrito" type="text" autocomplete="address-level2" placeholder="tu distrito" required></label>.
+      </p>
+      <p class="aviso-error" id="falta-suscripcion" role="alert" hidden></p>
+      <button class="boton" type="submit">Enviar por WhatsApp</button>
+      <p class="nota">Te confirmamos frecuencia y precio en el chat.</p>
+    </form>
+    <div class="bolsas">
+      <p class="mono" id="t-bolsas">Bolsas de 250 <span class="u">g</span></p>
+      <ul aria-labelledby="t-bolsas"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="pantalla" id="como-lo-preparas" data-tono="claro" aria-labelledby="t-preparas">
+  <div class="preparas-cabeza">
+    <h2 class="titular" id="t-preparas">¿Cómo lo preparas?</h2>
+    <p>Dinos cómo lo haces en casa y te decimos cuál llevar.</p>
+  </div>
+  <!-- Las columnas van de dos en dos: en el celular, el segundo par y la línea del final forman su propia pantalla, y .repite le pone
+       arriba la pregunta. En un ancho mayor no se ve. -->
+  <p class="mono repite" data-aparte="prensa-y-filtrado" data-aparte-nombre="¿Cómo lo preparas? Prensa francesa y filtrado">¿Cómo lo preparas?</p>
+  <div class="metodos">
+    <div class="par"></div>
+    <div class="par" data-aparte="prensa-y-filtrado"></div>
+  </div>
+  <div class="falta" data-aparte="prensa-y-filtrado">
+    <p>Falta que el café peruano sea también el de todos los días: el 75&nbsp;% del café que se toma en el Perú es soluble.</p>
+    <p class="mono">USDA, 2026</p>
+  </div>
+</section>
+</main>
+
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<script src="suscripcion.js"></script>
+</body>
+</html>

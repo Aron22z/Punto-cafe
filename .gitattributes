@@ -1,0 +1,7 @@
+# Todo el texto del proyecto usa fin de línea LF, también en Windows.
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.webp binary
+*.woff2 binary
+*.pdf binary
