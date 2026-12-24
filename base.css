@@ -3,16 +3,19 @@
 
    CÓMO FUNCIONAN LAS PANTALLAS
    - Un capítulo es <main class="capitulo"> con varias <section class="pantalla" id="…" data-tono="claro|oscuro">. Cada una mide
-     el alto de la ventana y crece si su contenido no cabe; nunca se recorta.
+     el alto de la ventana y crece si su contenido no cabe; nunca se recorta ni se encogen márgenes, letra o empaques para que entre.
    - El paso lo hace el navegador con scroll-snap (sección 4): un gesto, una pantalla. Con menos de 560 px de alto no hay ajuste y
      la página se lee de corrido.
-   - comun.js pone el botón Siguiente, el contador, el teclado, la puerta y el pie, y ayuda a la rueda a completar cada paso mirando
-     hacia dónde va la página. Nadie escucha la rueda ni frena el dedo, y ningún movimiento depende de cuánto se bajó.
+   - comun.js pone «Siguiente», los puntos, el teclado y el cierre, y ayuda a la rueda a completar cada paso mirando hacia dónde va
+     la página. Nadie escucha la rueda ni frena el dedo, y ningún movimiento depende de cuánto se bajó.
+   - El cierre (.cierre, #lo-que-sigue) es siempre una pantalla propia: la puerta al capítulo siguiente y el pie.
    - En el celular (760 px de ancho o menos), lo que no cabe se reparte: las piezas con data-aparte="id" forman su propia pantalla.
-     La puerta y el pie siempre son una de ellas (.cierre). El contador cuenta las que hay.
+     Ahí no hay barra de abajo: una flecha en la primera pantalla (.hay-mas) dice que hay más.
    - .con-entrada: la foto llega en gris y toma color una sola vez. .espera la pone y la quita comun.js.
 
-   Índice: 1 Variables · 2 Base · 3 Letra · 4 Pantallas · 5 Cabecera e índice · 6 Avance · 7 Puerta y pie · 8 Piezas · 9 Ventanas emergentes */
+   EL COLOR DE CADA CAFÉ va en dos modos, que comun.js escribe en <html data-color="papel|etiqueta">: sección 8, .de-color y .gota-color.
+
+   Índice: 1 Variables · 2 Base · 3 Letra · 4 Pantallas · 5 Cabecera e índice · 6 Avance · 7 Cierre · 8 Piezas · 9 Ventanas emergentes */
 
 /* 1. Variables */
 :root {
@@ -23,6 +26,7 @@
   --papel: #f6f5f2;
   --marmol: #192b24;
   --claro: #f3f1ea;        /* texto sobre mármol y sobre foto */
+  --filete: rgb(28 28 28 / .32);      /* la línea fina que separa renglones */
   /* Etiquetas: un color por café, con el id que tiene en config.js. Siempre con texto en tinta. */
   --la-margarita: #fdd744;
   --la-margarita-ox: #ece1d1;
@@ -35,22 +39,25 @@
   --letra: 'EB Garamond', 'Adobe Garamond Pro', Garamond, 'Times New Roman', serif;
   --mono: 'Sometype Mono', 'Pitch Sans', ui-monospace, Consolas, monospace;
   --texto: 20px;
-  --rotulo: 13px;
-  --titular-portada: clamp(44px, 7vw, 120px);
-  --titular: clamp(32px, 4.4vw, 72px);
+  --rotulo: clamp(13px, 7.2px + .4vw, 16px);          /* 13 hasta 1450 de ancho, 14.8 a 1905 */
+  --titular-portada: clamp(40px, 5.2vw, 96px);        /* h1 de capítulo */
+  --titular: clamp(28px, 3.2vw, 56px);                /* h2 de pantalla */
+  --cifra: clamp(56px, 8vw, 120px);
 
-  --borde: clamp(20px, 4.4vw, 72px);   /* margen a los lados */
+  --borde: clamp(24px, 6vw, 120px);     /* margen a los lados: las fotos pueden llegar al filo; el texto, nunca */
   --cabecera: 72px;                     /* alto reservado arriba de cada pantalla */
-  --barra: 76px;                        /* alto reservado abajo: botón Siguiente y contador */
-  --aire: 12px;                         /* entre esas dos franjas y el contenido */
+  --barra: 56px;                        /* alto reservado abajo, para «Siguiente» y los puntos. 0 donde no hay barra */
+  --aire: clamp(40px, 6vh, 64px);       /* lo mínimo entre esas dos franjas y el contenido */
   --alto: calc(100svh - var(--cabecera) - var(--barra) - 2 * var(--aire));      /* lo que queda para el contenido de una pantalla */
+  --columna: 560px;                     /* ancho máximo de una columna de texto */
+  --en-grupo: clamp(24px, 2.2vw, 40px);         /* entre las piezas de un grupo */
+  --entre-grupos: clamp(56px, 5vw, 96px);       /* entre un grupo y otro */
   --gota: cubic-bezier(.22, 1, .36, 1);
 }
-@media (max-width: 760px) { :root { --texto: 18px; --rotulo: 12px; --cabecera: 62px; --barra: 66px; } }
-/* Portátil con ventana baja (1366 × 650): se ajustan los márgenes, no la letra, para que cada pantalla entre de una vez */
-@media (max-height: 700px) and (min-width: 761px) { :root { --cabecera: 60px; --barra: 60px; --aire: 4px; } }
-/* Celular echado: se lee de corrido, y las dos franjas fijas ocupan lo mínimo */
-@media (max-height: 559px) { :root { --cabecera: 50px; --barra: 50px; } }
+/* El celular, y la ventana muy baja (un celular echado), que se lee de corrido: sin barra de abajo y con la cabecera de 56 px */
+@media (max-width: 760px), (max-height: 559px) { :root { --cabecera: 56px; --barra: 0px; } }
+@media (max-width: 760px) { :root { --texto: 18px; --rotulo: 12px; --borde: 24px; --aire: 24px; --en-grupo: 12px; --entre-grupos: 40px; } }
+@media (max-width: 360px) { :root { --borde: 20px; } }
 
 /* 2. Base */
 *, *::before, *::after { box-sizing: border-box; }
@@ -77,14 +84,14 @@ b, strong { font-weight: 500; }
 .saltar:focus { transform: none; }
 
 /* 3. Letra. La voz es Garamond; el dato, mono y pequeño. */
-h1, h2, h3 { text-wrap: balance; }
+h1, h2, h3 { text-wrap: balance; font-feature-settings: 'liga'; }      /* el interletrado negativo apaga las ligaduras, y «fi» se veía partido */
 p { text-wrap: pretty; }
-.titular-portada { font-size: var(--titular-portada); line-height: .95; letter-spacing: -.03em; }
-.titular { font-size: var(--titular); line-height: 1.02; letter-spacing: -.022em; }
+.titular-portada { font-size: var(--titular-portada); line-height: 1; letter-spacing: -.025em; }
+.titular { font-size: var(--titular); line-height: 1.06; letter-spacing: -.018em; }
 .texto { max-width: 60ch; }
 .texto p + p { margin-top: .7em; }
 .texto a { padding-block: 11px; }       /* más zona de toque, sin mover el texto */
-.mono, .precio { font: 400 var(--rotulo)/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }      /* .precio: «Caja de 100 g · S/ 90»: precioCon(), de comun.js */
+.mono, .precio { font: 400 var(--rotulo)/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }      /* .precio: «100 g · S/ 90», gramosYPrecio(); en las fichas, «Caja de 100 g · S/ 90», precioCon(). Las dos, de comun.js */
 .u { text-transform: none; }             /* las unidades nunca van en mayúsculas: msnm, g */
 
 /* 4. Pantallas. Cada una mide como mínimo el alto de la ventana y crece si su contenido no cabe.
@@ -104,20 +111,37 @@ p { text-wrap: pretty; }
   padding: calc(var(--cabecera) + var(--aire)) var(--borde) calc(var(--barra) + var(--aire)); display: flex; flex-direction: column;
 }
 @media (scripting: none) { .capitulo > .pantalla { min-height: 0; } }      /* sin lo que pinta el JavaScript sobraría alto */
-.pantalla.con-puerta { padding-bottom: var(--barra); }
 .pantalla.carton { background: var(--carton); }
 .pantalla.marmol { background: var(--marmol); color: var(--claro); }
-.pantalla > .titular { margin-bottom: 20px; }
+.pantalla > .titular { margin-bottom: var(--en-grupo); }
 .medio { margin-block: auto; }           /* centra un bloque en el alto que sobra */
-.abajo { margin-top: auto; }
+/* El grupo de texto de una pantalla: columna de 560 px como máximo, centrada en el alto que sobra. Sirve como hijo directo de la
+   pantalla o dentro de una rejilla. Entre sus piezas va --en-grupo; .aparte separa la que empieza otro grupo. */
+.columna { width: 100%; max-width: var(--columna); }
+.grupo { margin-block: auto; display: flex; flex-direction: column; align-items: flex-start; gap: var(--en-grupo); }
+.grupo > .aparte { margin-top: calc(var(--entre-grupos) - var(--en-grupo)); }
 /* Texto a un lado y foto al otro. En el celular, uno debajo del otro. */
-.mitades { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 5vw, 88px); }
-.mitades.medio { flex: none; align-items: center; }
+.mitades { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--entre-grupos); }
 .mitades > .foto { min-height: 260px; }
+/* Foto a sangre por un lado, de la cabecera a la barra. No pasa por debajo de ellas: el índice y los puntos se leen siempre sobre el
+   color de la pantalla. En el celular ocupa todo el ancho y respeta el aire de arriba. */
+.sangre-izq { margin: calc(var(--aire) * -1) 0 calc(var(--aire) * -1) calc(var(--borde) * -1); }
+.sangre-der { margin: calc(var(--aire) * -1) calc(var(--borde) * -1) calc(var(--aire) * -1) 0; }
 @media (max-width: 760px) {
-  .mitades { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(220px, 1fr); gap: 20px; }
+  .mitades { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(220px, 1fr); }
   .mitades > .foto { min-height: 220px; }
+  .sangre-izq, .sangre-der { margin: 0 calc(var(--borde) * -1); }
+  .foto:is(.sangre-izq, .sangre-der) figcaption { padding-inline: var(--borde); }      /* la foto llega al filo; su pie se alinea con el texto */
 }
+@media (scripting: none) { .mitades > .foto { min-height: max(44vw, 340px); } }      /* la pantalla no llena la ventana: en una franja se cortarían las caras */
+/* Donde no hay barra, la primera pantalla dice que hay más con una flecha, y le guarda sitio abajo.
+   Si esa pantalla ya pasa de la ventana, el corte lo dice solo y comun.js esconde la flecha. */
+.hay-mas, .hay-mas[hidden] { display: none; }
+@media (max-width: 760px), (max-height: 559px) {
+  .hay-mas { position: absolute; z-index: 1; left: 50%; bottom: 4px; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -22px; }
+  .pantalla:has(> .hay-mas) { padding-bottom: calc(var(--aire) + 40px); }
+}
+.flecha { flex: none; width: 12px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; }
 
 /* 5. Cabecera, transparente sobre la pantalla. .con-fondo: solo cuando pasa texto por debajo. */
 .cabecera {
@@ -128,64 +152,66 @@ p { text-wrap: pretty; }
 .cabecera.con-fondo, .avance.con-fondo { background: var(--fondo, var(--papel)); }
 .logo { flex: none; margin-right: auto; padding: 8px 0; min-height: 44px; display: flex; align-items: center; }
 .logo img { width: 104px; }
-.cabecera:not([data-tono=oscuro]) .logo img, .pantalla:not([data-tono=oscuro]) .pie-logo, .ventana-indice .logo img { filter: brightness(0); opacity: .9; }
+@media (max-width: 760px) { .logo img { width: 84px; } }
+.cabecera:not([data-tono=oscuro]) .logo img, .ventana-indice .logo img { filter: brightness(0); opacity: .9; }
 .indice { display: none; gap: clamp(10px, 1.7vw, 28px); }
 .indice a, .abrir-indice, .abrir-pedido { font: 400 var(--rotulo)/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .indice a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
 .indice a span { padding-block: 7px 6px; border-bottom: 1px solid transparent; }
 .indice a[aria-current] span { border-bottom-color: currentColor; }
 .abrir-indice { min-width: 44px; min-height: 44px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .4em; }
-/* «Pedido»: del mismo tamaño que el índice, con su número en un punto. En la portada, comun.js lo esconde si no hay nada. */
+/* «Pedido»: del mismo tamaño que el índice. Su número va en un círculo que comun.js muestra solo si hay algo; en la portada, sin nada,
+   se esconde entero. */
 .abrir-pedido { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .4em; }
 .abrir-pedido .cuenta { flex: none; align-self: center; max-width: none; min-width: 26px; height: 26px; padding: 0 5px; display: grid; place-items: center; border-radius: 13px; box-shadow: inset 0 0 0 1px currentColor; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-/* El corte: desde aquí el índice y «Pedido» (aun con tres cifras) caben en una línea, y el logotipo conserva su aire. El pie usa el mismo. */
-@media (min-width: 1061px) { .indice { display: flex; } .indice + .abrir-indice { display: none; } }
+/* El corte: desde aquí el índice y «Pedido» (aun con tres cifras) caben en una línea, y el logotipo conserva su aire. */
+@media (min-width: 900px) { .indice { display: flex; } .indice + .abrir-indice { display: none; } }
 @media (hover: hover) { .indice a:hover span { border-bottom-color: currentColor; } .abrir-indice:hover { text-decoration-thickness: 2px; } .abrir-pedido:hover { text-decoration-color: currentColor; } }
 
-/* 6. Avance: botón Siguiente al centro y contador a la derecha. Siguiente va en contorno, sobre el color de su pantalla (--fondo, de
-   comun.js): el botón en tinta se reserva para la acción principal (MARCA.md, sección 6). */
+/* 6. Avance, solo donde hay barra: «Siguiente» al centro, como texto, y los puntos a la derecha. En qué pantalla se está, en cifras,
+   queda para el lector de pantalla. */
 .avance {
   position: fixed; z-index: 9; inset: auto 0 0; height: var(--barra); padding: 0 var(--borde); color: var(--tinta); pointer-events: none;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
 }
 .avance > * { pointer-events: auto; }
 .siguiente {
-  grid-column: 2; display: grid; place-items: center; min-height: 44px; padding: 0 22px; background: var(--fondo, var(--papel)); border: 1px solid currentColor;
-  font: 400 var(--rotulo)/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; text-decoration: none;
+  grid-column: 2; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px;
+  font: 400 var(--rotulo)/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .4em;
 }
-.contador { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
-.puntos { display: none; margin-right: -18px; }
+.contador { grid-column: 3; justify-self: end; }
+.puntos { display: flex; margin-right: -18px; }
 .puntos a { display: grid; place-items: center; width: 44px; height: 44px; }
 .puntos a::before { content: ''; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; }
 .puntos a[aria-current]::before { background: currentColor; }
-@media (min-width: 1021px) { .puntos { display: flex; } }
-@media (hover: hover) { .siguiente:hover { background: var(--tinta); border-color: var(--tinta); color: var(--claro); outline-color: var(--tinta); } .avance[data-tono=oscuro] .siguiente:hover { background: var(--papel); border-color: var(--papel); color: var(--tinta); outline-color: var(--papel); } .puntos a:hover::before { box-shadow: inset 0 0 0 2px currentColor; } }
+/* Con menos ancho, siete puntos no caben a un lado de un «Siguiente» centrado: pasa a la izquierda */
+@media (max-width: 1020px) { .avance { grid-template-columns: auto 1fr auto; } .siguiente { grid-column: 1; margin-left: -12px; } }
+@media (max-width: 760px), (max-height: 559px) { .avance { display: none; } }
+@media (hover: hover) { .siguiente:hover { text-decoration-color: currentColor; } .puntos a:hover::before { box-shadow: inset 0 0 0 2px currentColor; } }
 
-/* 7. Puerta y pie: cierran la última pantalla de cada capítulo */
+/* 7. Cierre: la última pantalla de cada capítulo. La puerta al siguiente, a sangre sobre su foto y toda ella enlace, y el pie en una
+   línea sobre tinta. Aquí no se ve «Siguiente», y los puntos suben sobre el pie (--alto-pie, de comun.js). */
+.pantalla.cierre { padding: 0; background: var(--tinta); color: var(--claro); }
 .puerta {
-  margin-top: 20px; padding: 14px 0 16px; border-top: 1px solid currentColor; text-decoration: none;
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 0 clamp(14px, 2vw, 32px);
+  position: relative; isolation: isolate; flex: 1; overflow: hidden; text-decoration: none;
+  padding: calc(var(--cabecera) + var(--aire)) var(--borde) var(--aire); display: flex; flex-direction: column; justify-content: flex-end; gap: 12px;
 }
-.puerta b { font-weight: 400; font-size: var(--titular); line-height: 1.02; letter-spacing: -.022em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
-.puerta i { font-size: 1.3em; line-height: 1.1; }
-@media (hover: hover) { .puerta:hover b { text-decoration-thickness: 3px; } }
-.pie { border-top: 1px solid currentColor; padding-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(16px, 2vw, 28px); }
-.pie-logo { width: 80px; margin-right: 8px; }
-.pie ul { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 1.6vw, 24px); }
+.puerta img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--foco, 50% 50%); }
+/* Con la ventana de pie la foto entra casi entera, y arriba asoma lo que choca con la cabecera (el letrero de la fachada, el de la caja):
+   se amplía alrededor de su foco. Echada no hace falta, y agrandaría de más el archivo. */
+@media (orientation: portrait) { .puerta img { scale: var(--acerca, 1); transform-origin: var(--foco, 50% 50%); } }
+/* Oscuro arriba, por la cabecera, y abajo, por el nombre: el texto claro se lee sobre cualquier foto */
+.puerta::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgb(8 12 10 / .7), rgb(8 12 10 / .62) var(--cabecera), rgb(8 12 10 / .34) 30%,rgb(8 12 10 / .4) 48%, rgb(8 12 10 / .84)); }
+.puerta b { font-weight: 400; font-size: clamp(56px, 7vw, 120px); line-height: 1; letter-spacing: -.03em; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .12em; }
+.puerta span { display: flex; align-items: center; gap: 14px; font-size: 1.4em; line-height: 1.2; }
+.puerta .flecha { transform: rotate(-90deg); }
+.puerta:focus-visible { outline-offset: -8px; }
+@media (hover: hover) { .puerta:hover b { text-decoration-color: currentColor; } }
+.pie { padding: 6px var(--borde); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; font-size: 17px; }
+.pie ul { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 1.8vw, 32px); }
 .pie a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
-.pie-nota { flex: 1 0 100%; padding: 4px 0 8px; }
-/* En computadora los seis capítulos ya están arriba, en la cabecera: el pie no los repite */
-@media (min-width: 1061px) { .pie nav { display: none; } }
-@media (max-height: 700px) and (min-width: 761px) {
-  .puerta { margin-top: 10px; padding-block: 8px 10px; }
-  .pie { padding-top: 0; }
-  .pie-nota { padding: 0 0 4px; }
-}
-/* En el celular la puerta tiene su propia pantalla, y toda la parte de arriba es el enlace */
-.cierre { padding-top: var(--cabecera); }
-.cierre .puerta { flex: 1; margin: 0; border: 0; grid-template: auto auto / auto minmax(0, 1fr); align-content: center; gap: 10px 14px; }
-.cierre .puerta b { order: 1; grid-column: 1 / -1; font-size: clamp(56px, 18vw, 120px); line-height: 1; letter-spacing: -.03em; }
-.cierre .puerta i { font-size: 1.5em; }
+.avance.en-cierre { transform: translateY(calc(var(--alto-pie, 56px) * -1)); }
+@media (max-width: 760px) { .puerta b { font-size: clamp(48px, 16vw, 120px); } .pie { padding-block: 12px 16px; } }
 
 /* 8. Piezas */
 /* Acción principal */
@@ -204,7 +230,7 @@ p { text-wrap: pretty; }
 .dato { display: flex; flex-direction: column; line-height: 1.15; }
 .dato dd, .dato b { font-size: 1.15em; font-weight: 400; }
 .dato dt, .dato small { order: 1; margin-top: 5px; font: 400 var(--rotulo)/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.dato.grande b { font-size: clamp(56px, 8vw, 128px); line-height: .95; letter-spacing: -.03em; }
+.dato.grande b { font-size: var(--cifra); line-height: 1; letter-spacing: -.03em; }
 /* El estado de la barra: un punto lleno si está abierta, vacío si no. El texto y .abierta los pone comun.js; el tamaño, cada página.
    Sirve en un <p> o en un <a>. */
 .estado-barra { display: flex; align-items: baseline; gap: .45em; line-height: 1.1; text-wrap: balance; }
@@ -233,9 +259,14 @@ a.estado-barra { display: inline-flex; min-height: 44px; padding-block: 11px; te
 .con-entrada .foto figcaption { transition: opacity .9s var(--gota) .25s; }
 .espera .foto img { filter: grayscale(1); }
 .espera .foto figcaption { opacity: 0; }
-/* Dato en la esquina de abajo, a la altura del botón Siguiente. En el celular no hay sitio a su lado y queda sobre él. */
-.esquina { position: absolute; left: var(--borde); bottom: 0; height: var(--barra); max-width: 34vw; display: flex; align-items: center; }
-@media (max-width: 760px) { .esquina { position: static; height: auto; max-width: none; margin-top: 12px; } }
+/* El color de cada café, en dos modos. En «papel», el de siempre, la pieza no se pinta y una gota de su color va junto al nombre; en
+   «etiqueta», la pieza va entera sobre su color y la gota sobra. Las dos leen --c, que pone la página: style="--c:var(--aya)".
+   Una ventana emergente va siempre sobre el color de su café. La gota la escribe gotaColor(), de comun.js. */
+[data-color=etiqueta] .de-color, dialog .de-color, dialog.de-color { background-color: var(--c); }
+.gota-color { flex: none; display: inline-block; width: 24px; height: 30px; overflow: visible; fill: var(--c); forced-color-adjust: none; }
+.gota-color.con-filo { stroke: var(--tinta-cafe); stroke-width: 1; }
+@media (min-width: 1600px) { .gota-color { width: 25.6px; height: 32px; } }
+[data-color=etiqueta] .gota-color, dialog .de-color .gota-color, dialog.de-color .gota-color { display: none; }
 /* La gota es una ventana: el círculo con la gota recortada, con las medidas del símbolo de Punto.
    Dentro va un paisaje, una cereza o un color; nunca una persona, un producto ni un texto. Una por pieza.
    El recorte #recorte-gota lo pone comun.js. */
@@ -248,12 +279,18 @@ dialog { border: 0; padding: 0; color: var(--tinta); max-width: none; max-height
 dialog::backdrop { background: rgb(12 18 14 / .6); }
 html:has(.capitulo):has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background: color-mix(in srgb, rgb(12 18 14) 60%, var(--papel)); }   /* el hueco de la barra toma el tono del velo */
 .cerrar { min-width: 44px; min-height: 44px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+/* La ficha de un café o de un productor: <dialog class="… de-color">, a pantalla completa sobre su color, que se desplaza por dentro. Su
+   barra (.ficha-barra) se queda arriba. El JS de la página pone --c en ella y --color-ficha en <html>, para el hueco de la barra de
+   desplazamiento. */
+html:has(.capitulo):has(dialog.de-color[open]) { background: var(--color-ficha); }
+dialog.de-color { width: 100%; height: 100%; overflow-y: auto; }
+.ficha-barra { position: sticky; z-index: 2; top: 0; flex: none; display: flex; align-items: center; height: var(--cabecera); padding-inline: var(--borde); background: inherit; }
 .ventana-indice { width: 100%; height: 100%; padding: 0 var(--borde) 24px; background: var(--papel); overflow-y: auto; }
 .ventana-indice[open] { display: flex; flex-direction: column; }
 .ventana-indice-cabeza { flex: none; height: var(--cabecera); display: flex; align-items: center; }
 .ventana-indice ol { margin-block: auto; }
-.ventana-indice li a { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; align-items: baseline; min-height: 56px; padding: 8px 0 10px; border-top: 1px solid rgb(28 28 28 / .32); text-decoration: none; }
-.ventana-indice li b { font-weight: 400; font-size: clamp(34px, min(9.6vw, 7svh), 72px); line-height: 1.04; letter-spacing: -.022em; }
+.ventana-indice li a { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; align-items: baseline; min-height: 56px; padding: 8px 0 10px; border-top: 1px solid var(--filete); text-decoration: none; }
+.ventana-indice li b { font-weight: 400; font-size: clamp(34px, 9.6vw, 72px); line-height: 1.04; letter-spacing: -.022em; }
 .ventana-indice [aria-current] b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
 .ventana-indice li i { font-size: 1em; }
 /* Celular angosto: «Productores» y «Quién lo cultiva» caben en su renglón sin tocarse */

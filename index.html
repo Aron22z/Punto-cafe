@@ -24,25 +24,24 @@
     <p>Para ver esta página completa, activa JavaScript.</p>
   </nav>
 </noscript>
-<!-- Una sola pantalla. Qué es Punto y la línea de cada puerta están en config.js; portada.js las pinta y las cambia. -->
-<main class="portada pantalla marmol con-fondo" id="contenido" data-tono="oscuro">
-  <p class="portada-rotulo mono"><span>Cafetería y tostaduría</span><span class="separa"> · </span><span>Miraflores y San Isidro</span></p>
-  <div class="portada-firma">
-    <h1 class="titular-portada">El café peruano es clave.</h1>
-    <div class="portada-lineas"></div>
-    <!-- El estado de la barra lo escribe comun.js: es el mismo que se ve en Punto Café -->
-    <div class="portada-entradas"><a class="boton" href="cafes.html">Ver los cafés</a><a class="estado-barra" href="cafeteria.html"></a></div>
-  </div>
-  <!-- La misma foto dos veces, en el mismo sitio: detrás, en gris; dentro de la gota, a color. Por eso la gota es una ventana. -->
-  <figure class="portada-ventana">
+<!-- Una sola pantalla en computadora; dos en el celular: las piezas con data-aparte pasan a la segunda (comun.js).
+     La línea de cada puerta está en config.js; portada.js las pinta y las cambia. La primera va aquí: se lee también sin JavaScript. -->
+<main class="capitulo" id="contenido">
+  <section class="portada pantalla marmol con-fondo" id="inicio" data-tono="oscuro" aria-labelledby="titular">
+    <div class="portada-firma grupo">
+      <h1 class="titular-portada" id="titular">El café peruano es clave.</h1>
+      <div class="portada-lineas"><p class="puesta">Cafetería y tostaduría de Lima. Café peruano, con el nombre de quien lo cultiva.</p></div>
+      <!-- El estado de la barra lo escribe comun.js: es el mismo que se ve en Punto Café -->
+      <div class="portada-entradas"><a class="boton" href="cafes.html">Ver los cafés</a><a class="estado-barra" href="cafeteria.html" data-aparte="puertas" data-aparte-nombre="Capítulos" data-aparte-orden="1"></a></div>
+    </div>
+    <!-- La misma foto dos veces, en el mismo sitio: detrás, en gris; dentro de la gota, a color. Por eso la gota es una ventana. -->
     <div class="ventana">
-      <div class="portada-fondo"><img src="fotos/2026/12/LaMargarita-Foto-1-1024x576.webp" srcset="fotos/2026/12/LaMargarita-Foto-1-768x432.webp 768w, fotos/2026/12/LaMargarita-Foto-1-1024x576.webp 1024w" sizes="(max-width: 760px) 45vw, 88vw" width="1024" height="576" fetchpriority="high" alt=""></div>
+      <div class="portada-fondo"><img src="fotos/2026/12/LaMargarita-Foto-1-1024x576.webp" srcset="fotos/2026/12/LaMargarita-Foto-1-768x432.webp 768w, fotos/2026/12/LaMargarita-Foto-1-1024x576.webp 1024w" sizes="(max-width: 760px) 175vw, 98vw" width="1024" height="576" fetchpriority="high" alt=""></div>
       <div class="ventana-gota"></div>
     </div>
-    <figcaption class="portada-pie mono"></figcaption>
-  </figure>
-  <nav class="portada-puertas" aria-label="Capítulos"><ol></ol></nav>
-  <p class="portada-nota mono">Propuesta de Folio. No es la web oficial de Punto Café.</p>
+    <nav class="portada-puertas" aria-label="Capítulos" data-aparte="puertas"><ol></ol></nav>
+    <div class="portada-base mono" data-aparte="puertas" data-aparte-orden="2"><p>Propuesta de Folio. No es la web oficial de Punto Café.</p><p class="portada-pie"></p></div>
+  </section>
 </main>
 
 <script src="config.js"></script>

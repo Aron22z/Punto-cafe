@@ -1,55 +1,48 @@
-/* Portada: una sola pantalla, sin barra de desplazamiento a 1280 × 720 ni a 1440 × 900. En las esquinas, el dato;
-   al centro, el titular con qué es Punto y sus dos entradas, la ventana y las seis puertas. */
+/* Portada. En computadora, una sola pantalla y sin barra de abajo: el titular a la izquierda, la gota al centro y las seis puertas a la
+   derecha; al fondo, en una línea, la nota de propuesta y el pie de la foto. En el celular son dos: la segunda (#puertas) la arma
+   comun.js con las piezas que llevan data-aparte, y copia las clases de la primera. */
 .portada {
-  --lado: min(35vw, 60svh);              /* diámetro de la ventana */
-  isolation: isolate; overflow: hidden; padding-block: calc(var(--cabecera) + var(--aire)) 0;
-  display: grid; grid-template: minmax(0, 1fr) var(--barra) / minmax(0, 1fr) auto minmax(280px, .82fr);
-  gap: 0 clamp(24px, 3.4vw, 64px); align-items: center;
+  --lado: min(38.5vw, 67svh);                   /* diámetro de la ventana */
+  --linea: clamp(22px, 1.7vw, 25px);            /* la línea del titular y las puertas */
+  --titular-portada: clamp(40px, 5.46vw, 104px);
+  isolation: isolate; overflow: hidden; padding-bottom: var(--aire);
+  display: grid; grid-template: minmax(0, 1fr) auto / minmax(min(26vw, 424px), 1fr) auto minmax(max-content, 1fr); gap: 24px 96px; align-items: center;
 }
-.portada-rotulo { position: absolute; top: 0; right: var(--borde); height: var(--cabecera); display: flex; align-items: center; white-space: pre; }
+.portada-base { grid-area: 2 / 1 / 3 / -1; }
 
-/* Con algo en el pedido, «Pedido» ocupa la esquina y el rótulo se corre a su lado */
-body:has(.abrir-pedido:not([hidden])) .portada-rotulo { right: calc(var(--borde) + 132px); }
-
-.portada-firma { grid-area: 1 / 1; }
-.portada .ventana { grid-area: 1 / 2; }
-.portada-puertas { grid-area: 1 / 3; }
-
-/* Qué es Punto. Las siete líneas ocupan el mismo sitio y solo se ve una: las dos entradas no se mueven al cambiarla. */
-/* Va un escalón por encima del texto: dice que Punto es una cafetería. El tope por alto (svh) la deja caber en ventanas bajas. */
-.portada-lineas { margin-top: .8em; max-width: 26em; display: grid; font-size: clamp(20px, min(1.75vw, 3.1svh), 28px); line-height: 1.25; }
+/* Qué es Punto. Las siete líneas ocupan el mismo sitio y solo se ve una: el botón no se mueve al cambiarla. */
+.portada-lineas { width: 100%; max-width: 26em; display: grid; font-size: var(--linea); line-height: 1.28; text-wrap: balance; }
+.portada-lineas > * { text-wrap: inherit; }
+@media (min-width: 1600px) { .portada-lineas { width: calc(100% + 60px); } }      /* a esa altura el círculo ya se aparta: todas caben en dos renglones */
 .portada-lineas > *, .portada-pie > * { grid-area: 1 / 1; opacity: 0; visibility: hidden; }
 .portada-lineas > .puesta, .portada-pie > .puesta { opacity: 1; visibility: visible; transition: opacity .7s var(--gota); }
 
-/* Las dos entradas: el botón manda; el estado de la barra es un enlace a su lado, o debajo si no cabe */
-.portada-entradas { margin-top: 1.2em; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; }
+/* El botón manda. El estado de la barra es un enlace: va en su misma línea si cabe en un renglón; si no, baja al suyo, y así el aviso
+   de feriado no queda en cuatro renglones junto al botón. Desde 1280 px la fila puede pasar 32 px de su columna: queda a 64 px del
+   círculo, o más. */
+.portada-entradas { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
+@media (min-width: 1280px) { .portada-entradas { width: calc(100% + 32px); } }
 .portada-entradas .boton { flex: none; }
-@media (scripting: none) { .portada-entradas .estado-barra, .ventana-gota { display: none; } }      /* sin JavaScript no tienen texto ni foto */
+@media (scripting: none) { .portada .estado-barra, .ventana-gota, .portada-puertas { display: none; } }      /* sin JavaScript no tienen texto ni foto */
 
 /* La ventana. El fondo y la gota muestran la misma foto a la misma escala: las cerezas quedan en el centro de la gota.
    --foto es su ancho; el 58 % y el 49 % son el sitio del racimo dentro de la foto. */
-.portada-ventana { display: contents; }
 .portada .ventana { --foto: calc(var(--lado) * 2.5); position: relative; width: var(--lado); box-shadow: inset 0 0 0 1px rgb(243 241 234 / .5); }
 .portada-fondo { position: absolute; z-index: -1; width: var(--foto); left: calc(var(--lado) * .5 - var(--foto) * .58); top: calc(var(--lado) * .535 - var(--foto) * .5625 * .49); opacity: .2; transition: opacity .9s var(--gota); mask-image: radial-gradient(closest-side, #000 45%, transparent); }
 .portada-fondo img { width: 100%; max-width: none; aspect-ratio: 16 / 9; filter: grayscale(1) contrast(1.15) brightness(.85); }
 .con-fondo .portada-fondo { opacity: .45; }      /* al señalar otra puerta se apaga un poco, pero no se va */
 /* La gota empieza a .2647 y .1841 del lado: sus medidas están en base.css */
 .ventana-gota .del-fondo { inset: auto; max-width: none; width: var(--foto); height: auto; aspect-ratio: 16 / 9; left: calc(var(--lado) * (.5 - .2647) - var(--foto) * .58); top: calc(var(--lado) * (.535 - .1841) - var(--foto) * .5625 * .49); }
-/* El pie va pegado a la ventana, para que el lugar se lea junto a su foto. Si no cabe en un renglón, el lugar baja al segundo y el
-   punto que los separa se esconde: así ningún renglón termina en « · ». */
-.portada-pie { grid-area: 1 / 2; margin-top: calc(var(--lado) + 68px); width: var(--lado); justify-self: center; container-type: inline-size; display: grid; text-align: center; text-wrap: balance; }
-.portada-pie .separa { white-space: pre; }
-.junto { display: inline-block; }
-@container (max-width: 35em) { .portada-pie .separa { display: none; } .junto { display: block; } }
-.portada-nota { grid-area: 2 / 1; align-self: center; opacity: .8; white-space: nowrap; }
 
-/* Las seis puertas. Al señalar una, las demás se apartan. */
-.portada-puertas a { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; min-height: 56px; padding: 11px 0 13px; border-top: 1px solid rgb(243 241 234 / .34); text-decoration: none; line-height: 1.2; transition: opacity .5s var(--gota); }
-.portada-puertas li:last-child a { border-bottom: 1px solid rgb(243 241 234 / .34); }
-.portada-puertas b { font-weight: 400; font-size: clamp(24px, 2.1vw, 34px); line-height: 1.1; letter-spacing: -.012em; }
-.portada-puertas a:is(:hover, :focus-visible) b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
-.portada-puertas a:focus-visible { outline-offset: 6px; }
+/* Las seis puertas: solo el nombre, con 20 px entre renglones, que son parte de su zona de toque. Al señalar una, las demás se apartan. */
+.portada-puertas { justify-self: end; font-size: var(--linea); line-height: 30px; }
+.portada-puertas a { display: block; padding-block: 10px; text-decoration-color: transparent; text-underline-offset: .22em; white-space: nowrap; transition: opacity .5s var(--gota); }
+.portada-puertas a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 @media (hover: hover) { .portada-puertas ol:has(a:hover) a:not(:hover, :focus-visible) { opacity: .62; } }
+
+/* Al fondo: la nota a la izquierda y el pie de la foto a la derecha, en la misma línea de base */
+.portada-base { display: flex; align-items: end; gap: 48px; text-wrap: balance; }
+.portada-pie { margin-left: auto; display: grid; align-items: end; text-align: right; }
 
 /* Al entrar, la gota cae en su sitio y el paisaje aparece alrededor */
 @media (prefers-reduced-motion: no-preference) {
@@ -58,64 +51,33 @@ body:has(.abrir-pedido:not([hidden])) .portada-rotulo { right: calc(var(--borde)
 }
 @keyframes cae { from { opacity: 0; transform: translateY(-46%); } }
 
-/* Portátil: «Productores» y «Quién lo cultiva» caben en su renglón sin tocarse */
-@media (min-width: 1021px) and (max-width: 1400px) { .portada-puertas a { grid-template-columns: 1.3em minmax(0, 1fr) auto; } }
-@media (min-width: 1180px) and (max-width: 1400px) { .portada { grid-template-columns: minmax(0, 1fr) auto minmax(300px, .82fr); } }
-/* Portátil con ventana baja */
-@media (max-height: 700px) and (min-width: 1021px) { .portada-puertas a { min-height: 50px; padding: 8px 0 10px; } }
-
-/* Tableta: el titular y la ventana arriba, las puertas debajo */
-@media (max-width: 1020px) {
-  .portada { --lado: min(46vw, 40svh); grid-template: minmax(0, 1fr) auto var(--barra) / minmax(0, 1fr) auto; }
-  .portada-puertas { grid-area: 2 / 1 / 3 / -1; }
-  .portada-nota { grid-area: 3 / 1; max-width: 34ch; white-space: normal; }
+/* Portátil angosta y tableta echada: las puertas no caben a la derecha con su aire y pasan a un renglón, debajo */
+@media (max-width: 1279px) {
+  .portada { --lado: min(39vw, 54svh); grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr) auto; }
+  .portada-puertas { grid-area: 2 / 1 / 3 / -1; justify-self: start; margin-top: 32px; }
+  .portada-puertas ol { display: flex; flex-wrap: wrap; column-gap: clamp(20px, 3.4vw, 44px); }
+  .portada-base { grid-row: 3; }
+}
+/* Tableta de pie: una sola columna, con la gota arriba */
+@media (max-width: 900px) {
+  .portada { --lado: clamp(240px, 37svh, 52vw); display: flex; align-items: stretch; gap: 0; }
+  .portada .ventana { order: -1; align-self: center; margin-block: auto var(--entre-grupos); }
+  .portada-firma { margin-block: 0 auto; }
+  .portada-puertas { align-self: start; margin-block: calc(var(--entre-grupos) - 10px) 24px; }
 }
 
-/* Celular */
+/* Celular: la gota, el titular, la línea y el botón. Si la ventana es baja, la pantalla crece. */
 @media (max-width: 760px) {
-  .portada { --lado: min(62vw, calc(100svh - 740px)); padding-bottom: 14px; grid-template: none / minmax(0, 1fr); gap: 0; align-content: space-between; }
-  .portada-rotulo { display: grid; height: auto; top: calc(var(--cabecera) / 2); transform: translateY(-50%); text-align: right; }      /* en dos renglones, sin el punto que los separa */
-  .portada-rotulo .separa { display: none; }
-  body:has(.abrir-pedido:not([hidden])) .portada-rotulo { display: none; }      /* no caben los dos, y la línea ya dice que es una cafetería */
-  .portada-lineas { margin-top: .6em; font-size: 20px; }
-  .portada-entradas { margin-top: 12px; flex-wrap: nowrap; gap: 16px; }
-  .portada-entradas .estado-barra { min-width: 0; }
-  .portada-firma, .portada .ventana, .portada-puertas { grid-area: auto; }
-  .portada .ventana { justify-self: center; margin-block: 14px; }
-  .portada-puertas a { min-height: 44px; padding: 6px 0 8px; }
-  .portada-pie, .portada-nota { grid-area: auto; width: auto; max-width: none; white-space: normal; }
-  .portada-pie { justify-self: stretch; margin: -6px 0 12px; }
-  .portada-nota { margin-top: 10px; }
-}
-/* Aquí el estado ocupa dos o tres renglones: ya mide lo que un dedo, sin tanto margen */
-@media (max-width: 420px) { .portada-entradas .estado-barra { padding-block: 3px; } }
-/* Casi todos los celulares: la ventana se pone al lado del titular, con su pie justo debajo. --pie es el sitio que ocupa. */
-@media (max-width: 760px) and (max-height: 899px) {
-  .portada { --lado: min(42vw, 23svh); --pie: 42px; padding-block: calc(var(--cabecera) + 4px) 10px; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
-  .portada-firma { display: contents; }
-  .portada .titular-portada { grid-area: 1 / 1; margin-bottom: var(--pie); }
-  .portada .ventana { grid-area: 1 / 2; margin: 0 0 var(--pie); }
-  .portada-lineas, .portada-entradas, .portada-puertas, .portada-nota { grid-column: 1 / -1; }
-  .portada-lineas { margin-block: 6px 0; }
-  .portada-entradas { margin-block: 8px; }
-  .portada-pie { grid-area: 1 / 1 / 2 / -1; align-self: end; height: calc(var(--pie) - 8px); margin: 0; text-align: right; }
-}
-/* Celular bajo: la línea vuelve al tamaño del texto y las puertas van en dos columnas, con su frase debajo del nombre, para que todo entre en una pantalla */
-@media (max-width: 760px) and (max-height: 740px) { .portada { --pie: 40px; } .portada-lineas { font-size: 18px; } }
-@media (min-width: 350px) and (max-width: 760px) and (max-height: 740px) {
-  .portada-entradas { gap: 10px; }
-  .portada-entradas .boton { padding-inline: 15px; }
-  .portada-entradas .estado-barra { font-size: 17px; }      /* el aviso más largo, el de Navidad, cabe en tres renglones */
-  .portada-puertas ol { display: grid; grid-template: repeat(3, auto) / 1fr 1fr; grid-auto-flow: column; column-gap: 20px; }
-  .portada-puertas a { grid-template-columns: 1.7em minmax(0, 1fr); gap: 0 4px; padding: 4px 0 5px; line-height: 1.1; }
-  .portada-puertas b { font-size: 21px; }
-  .portada-puertas i { grid-column: 2; font-size: 17px; }
-  .portada-puertas li:nth-child(3) a { border-bottom: 1px solid rgb(243 241 234 / .34); }
-}
-/* Celular muy angosto (320 px): aquí se baja un poco. El rótulo no cabe junto al logotipo. */
-@media (max-width: 349px) {
-  .portada { --lado: 36vw; --pie: 59px; }      /* el pie ocupa tres renglones */
-  .portada-rotulo { display: none; }
-  .portada-puertas a { grid-template-columns: 1.6em minmax(0, 1fr) auto; }
-  .portada-puertas i { font-size: .9em; }
+  .portada { --lado: 70vw; }
+  .portada .ventana { margin-block: auto var(--entre-grupos); }
+  .portada-lineas { font-size: var(--texto); line-height: 1.4; }
+  .portada-lineas > :not(.puesta) { display: none; }      /* aquí no hay dónde señalar una puerta: no reservan sitio */
+  .portada-entradas { margin-top: 12px; }
+  /* La segunda pantalla: las puertas, el estado de la barra y, al fondo, el pie de la foto y la nota */
+  #puertas > .portada-puertas { align-self: stretch; margin-block: auto 0; font-size: 25px; }
+  #puertas ol { display: block; }
+  #puertas .portada-puertas a { padding-block: 15px; }
+  #puertas > .estado-barra { align-self: start; margin-block: var(--entre-grupos) auto; }
+  .portada-base { flex-direction: column-reverse; align-items: start; gap: 12px; padding-top: var(--entre-grupos); }
+  .portada-pie { margin-left: 0; text-align: left; }
 }

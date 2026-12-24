@@ -1,24 +1,18 @@
-// La frase que se completa, las tres bolsas y los cafés de cada forma de preparar. Todo sale de config.js.
-const fichaDe = c => `cafes.html#cafe-${c.id}`;
+// La frase que se completa y las tres bolsas. Todo sale de config.js.
 const enVenta = PUNTO.cafes.filter(c => c.precio);      // un café sin precio se acabó: aquí no se ofrece
 
-/* Las bolsas de 250 g: primero quién y de dónde, como en la etiqueta */
-$('.bolsas ul').innerHTML = ['aya', 'miski', 'vidurrizaga'].map(buscarCafe).filter(c => enVenta.includes(c)).map(c => `
-  <li style="--c:${colorDe(c)}"><a class="pieza" href="${fichaDe(c)}">
-    <span class="pieza-quien">${c.quien}${c.lugar && ` <small class="mono">${c.lugar}</small>`}</span>
-    <span class="pieza-pack con-sombra">${empaque(c)}</span>
-    <span><b>${c.nombre}</b> <span class="precio">${soles(c.precio).replace(' ', '&nbsp;')}</span></span>
-  </a></li>`).join('');
-
-/* Una columna por forma de preparar, dos en cada par. Cada café lleva su empaque en pequeño, sobre su color. */
-const columna = m => `
-  <section aria-labelledby="m-${m.id}">
-    <h3 id="m-${m.id}">${m.nombre}</h3>
-    <ul>${enVenta.filter(c => c.metodos.includes(m.id)).map(c => `
-      <li><a href="${fichaDe(c)}"><i style="--c:${colorDe(c)}">${empaque(c).replace('<img ', '<img loading="lazy" ')}</i><b>${c.nombre}</b> <span class="precio">${soles(c.precio).replace(' ', '&nbsp;')}</span></a></li>`).join('')}
-    </ul>
-  </section>`;
-$$('.par').forEach((par, i) => { par.innerHTML = PUNTO.metodos.slice(i * 2, i * 2 + 2).map(columna).join(''); });
+/* Las bolsas de 250 g, juntas y sin datos encima: cada una lleva a su ficha. Debajo, una línea para las tres. La última es la que se
+   ve cuando solo cabe una (suscripcion.css); las demás llevan loading="lazy" para que ahí, escondidas, no se descarguen. */
+const bolsas = ['aya', 'miski', 'vidurrizaga'].map(buscarCafe).filter(c => enVenta.includes(c));
+$('.bolsas ul').innerHTML = bolsas.map(c => `
+  <li><a class="con-sombra" href="cafes.html#cafe-${c.id}" aria-label="${c.nombre}, ver el café">${c === bolsas.at(-1) ? empaque(c) : empaque(c).replace('<img ', '<img loading="lazy" ')}</a></li>`).join('');
+// El precio se dice una vez si es el mismo para todas; si no, cada una lleva el suyo. Donde no cabe en un renglón, .cuanto baja al
+// siguiente y .separa se esconde (suscripcion.css).
+const enLista = new Intl.ListFormat('es', { type: 'conjunction' });
+const mismoPrecio = new Set(bolsas.map(gramosYPrecio)).size === 1;
+$('.bolsas figcaption').innerHTML = mismoPrecio
+  ? `${enLista.format(bolsas.map(c => c.nombre)).replaceAll(' ', '&nbsp;')}<span class="separa">&nbsp;· </span><span class="cuanto">${gramosYPrecio(bolsas[0])}</span>`
+  : bolsas.map(c => `${c.nombre}&nbsp;· ${gramosYPrecio(c)}`).join('<br>');
 
 /* La frase. Se envía como mensaje de WhatsApp: la web no guarda estos datos. */
 const suscripcion = $('#form-suscripcion');

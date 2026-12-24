@@ -25,63 +25,62 @@
     <p>Para ver esta página completa, activa JavaScript.</p>
   </nav>
 </noscript>
-<!-- La historia, las dos cajas y los valores los pinta nosotros.js con los datos de config.js -->
+<!-- La historia y las dos cajas las pinta nosotros.js con los datos de config.js -->
 <main class="capitulo" id="contenido">
 <section class="pantalla marmol con-entrada" id="que-es" data-tono="oscuro" aria-labelledby="t-que-es">
   <figure class="foto">
-    <img src="fotos/2026/05/5-3-819x1024.jpg" srcset="fotos/2026/05/5-3-600x750.jpg 600w, fotos/2026/05/5-3-819x1024.jpg 819w, fotos/2026/05/5-3-1229x1536.jpg 1229w" sizes="(max-width: 760px) 45vw, 62vw" width="819" height="1024" fetchpriority="high" alt="Cafetales con neblina">
+    <img src="fotos/2026/05/5-3-819x1024.jpg" srcset="fotos/2026/05/5-3-600x750.jpg 600w, fotos/2026/05/5-3-819x1024.jpg 819w, fotos/2026/05/5-3-1229x1536.jpg 1229w" sizes="(max-width: 760px) 60vw, 60vw" width="819" height="1024" fetchpriority="high" alt="Cafetales con neblina">
     <figcaption>Finca Mamaruntu, Lonya Grande, Amazonas</figcaption>
   </figure>
-  <p class="mono">06 · Nosotros</p>
-  <h1 class="titular-portada medio" id="t-que-es">Somos una cafetería de café peruano.</h1>
-  <!-- De la finca a la casa, en el orden de los capítulos: cada línea abre el suyo -->
-  <ol class="cadena">
-    <li><a href="productores.html"><span>Compramos directo a quien lo cultiva, y decimos su nombre.</span> <small class="mono">Productores</small></a></li>
-    <li><a href="lab.html"><span>Lo tostamos en Lima, en Punto Lab.</span> <small class="mono">Punto Lab</small></a></li>
-    <li><a href="cafeteria.html"><span>Lo servimos en Miraflores y en San Isidro.</span> <small class="mono">Punto Café</small></a></li>
-    <li><a href="suscripcion.html"><span>Y lo llevamos a tu casa.</span> <small class="mono">Suscripción</small></a></li>
-  </ol>
-  <a class="enlace video" href="https://www.youtube.com/watch?v=kPNHde4XSn8" target="_blank" rel="noopener">Ver el video de Punto</a>
+  <div class="grupo">
+    <h1 class="titular-portada" id="t-que-es">Somos una cafetería de café peruano.</h1>
+    <!-- De la finca a la casa, en el orden de los capítulos: cada línea abre el suyo. En el celular pasa a su propia pantalla. -->
+    <div class="eslabones aparte" data-aparte="la-cadena" data-aparte-nombre="De la finca a tu casa">
+      <ol class="cadena">
+        <li><a href="productores.html"><span>Compramos directo a quien lo cultiva, y decimos su nombre.</span> <small class="mono">Productores</small></a></li>
+        <li><a href="lab.html"><span>Lo tostamos en Lima, en Punto&nbsp;Lab.</span> <small class="mono">Punto Lab</small></a></li>
+        <li><a href="cafeteria.html"><span>Lo servimos en Miraflores y&nbsp;en San&nbsp;Isidro.</span> <small class="mono">Punto Café</small></a></li>
+        <li><a href="suscripcion.html"><span>Y lo llevamos a tu casa.</span> <small class="mono">Suscripción</small></a></li>
+      </ol>
+      <a class="enlace video" href="https://www.youtube.com/watch?v=kPNHde4XSn8" target="_blank" rel="noopener">Ver el video de Punto</a>
+    </div>
+  </div>
 </section>
 
 <section class="pantalla" id="historia" data-tono="claro" aria-labelledby="t-historia">
-  <h2 class="titular" id="t-historia">Desde 2017</h2>
-  <ol class="hitos medio"></ol>
+  <div class="grupo">
+    <h2 class="titular" id="t-historia">Desde 2017</h2>
+    <ol class="hitos aparte"></ol>
+  </div>
 </section>
 
 <!-- Chiara Nicolini dirige Punto, pero no es la marca: sus logros se cuentan como suyos, en tercera persona (WEB.md, regla 7) -->
 <section class="pantalla carton" id="chiara-nicolini" data-tono="claro" aria-labelledby="t-chiara">
   <div class="mitades">
-    <div class="quien">
+    <div class="grupo columna">
       <p class="mono">Cofundadora y directora</p>
       <h2 class="titular" id="t-chiara">Chiara Nicolini</h2>
-      <p>Es barista desde 2004. Fue campeona de España y compitió en el mundial de 2007. Volvió al Perú en 2013 y en 2017 cofundó Punto.</p>
-      <p>En 2025 ganó el campeonato nacional de barismo. En 2026 llegó a la semifinal del mundial, en Panamá, con dos cafés de Cusco: el geisha amarillo de la familia Solórzano y la sidra de Juan José Huilca.</p>
-      <div class="logro" data-aparte="los-dos-cafes" data-aparte-nombre="Los dos cafés que llevó a Panamá">
-        <p>Ese logro es de ella y de quienes cultivaron esos cafés. Nosotros los tostamos y los tenemos en el estante: <a href="cafes.html#cafe-la-margarita">La&nbsp;Margarita</a> y <a href="cafes.html#cafe-cedruyoc">Cedruyoc</a>.</p>
-        <a class="enlace" href="https://www.instagram.com/chiaranico_/p/DfAluM_Fmyp/" target="_blank" rel="noopener">Leer lo que escribió después de Panamá</a>
-      </div>
+      <p>Es barista desde 2004. En 2025 ganó el campeonato nacional de barismo y en 2026 llegó a la semifinal del mundial, en Panamá, con dos cafés de Cusco: el geisha amarillo de la familia Solórzano y la sidra de Juan José Huillca. Ese logro es de ella y de quienes los cultivaron.</p>
+      <a class="enlace" href="https://www.instagram.com/chiaranico_/p/DfAluM_Fmyp/" target="_blank" rel="noopener">Leer lo que escribió después de Panamá</a>
     </div>
-    <!-- Las dos cajas que fueron al mundial. Ninguna foto de personas: junto a su nombre se leería como su retrato (WEB.md, sección 5) -->
-    <ul class="cajas" data-aparte="los-dos-cafes"></ul>
+    <!-- Las cajas en venta de los dos productores que nombra el párrafo. No se dice que sean el café que compitió: no consta que sea el
+         mismo lote (EVIDENCIA.md). Ninguna foto de personas: junto a su nombre se leería como su retrato (WEB.md, sección 5). -->
+    <ul class="cajas" data-aparte="los-dos-cafes" data-aparte-nombre="La Margarita y Cedruyoc"></ul>
   </div>
 </section>
 
-<section class="pantalla marmol" id="por-que" data-tono="oscuro" aria-labelledby="t-por-que">
-  <div class="firma">
+<!-- En papel: el capítulo ya tiene su pantalla de mármol, la primera -->
+<section class="pantalla" id="por-que" data-tono="claro" aria-labelledby="t-por-que">
+  <div class="grupo">
     <h2 class="titular" id="t-por-que">El café peruano es clave.</h2>
-    <p>La frase salió en 2026, en el polo que lanzamos para apoyar el viaje de Chiara Nicolini al mundial de barismo. Todavía falta ganar en casa.</p>
+    <p class="columna">La frase salió en 2026, en el polo que lanzamos para apoyar el viaje de Chiara Nicolini al mundial de barismo. Todavía falta ganar en casa.</p>
+    <!-- En el celular, titular y frase quedan en una pantalla y las cifras en la que sigue -->
+    <ul class="cifras aparte" data-aparte="tres-datos" aria-labelledby="t-por-que">
+      <li class="dato grande"><b>95&nbsp;%</b><p>de la cosecha se va al extranjero.</p><small>Midagri, 2024</small></li>
+      <li class="dato grande"><b>75&nbsp;%</b><p>de lo que se toma en el Perú es café soluble.</p><small>USDA, 2026</small></li>
+      <li class="dato grande"><b>40&nbsp;%</b><p>de lo que se toma viene de fuera.</p><small>Junta Nacional del Café, 2026</small></li>
+    </ul>
   </div>
-  <ul class="cifras abajo">
-    <li class="dato grande"><b>95&nbsp;%</b><p>de la cosecha se va al extranjero.</p><small>Midagri, 2024</small></li>
-    <li class="dato grande"><b>75&nbsp;%</b><p>de lo que se toma en el Perú es café soluble.</p><small>USDA, 2026</small></li>
-    <li class="dato grande"><b>40&nbsp;%</b><p>de lo que se toma viene de fuera.</p><small>Junta Nacional del Café, 2026</small></li>
-  </ul>
-</section>
-
-<section class="pantalla" id="como-trabajamos" data-tono="claro" aria-labelledby="t-como">
-  <h2 class="titular" id="t-como">Cómo trabajamos</h2>
-  <ul class="valores medio"></ul>
 </section>
 </main>
 

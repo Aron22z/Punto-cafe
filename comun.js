@@ -1,15 +1,17 @@
-// Lo que comparten las siete páginas: cabecera, índice, «Pedido», paso entre pantallas, puerta, pie, estado de la barra y WhatsApp.
+// Lo que comparten las siete páginas: modo de color, cabecera, índice, «Pedido», paso entre pantallas, cierre, estado de la barra y WhatsApp.
 // Se carga después de config.js y antes del JS de la página. Cada página dice cuál es en <body data-capitulo="2">.
 //
 // LO QUE UNA PÁGINA PUEDE USAR. Lo que dice «HTML» trae etiquetas: va en innerHTML, no en textContent.
 //   Buscar      $(selector, raiz) el primero · $$(selector, raiz) todos, en una lista
 //   Datos       buscarCafe(id) · capitulo, el de esta página · siguienteCapitulo · portada y capitulos (los seis) · LOGO, su archivo
 //   Escribir    soles(1800) «S/ 1,800» · metros(1910) HTML, «1,910 msnm» · lugarYAltura(cafe) HTML, «Ocobamba, Cusco · 1,910 msnm»
-//               presentacion(cafe) HTML, «Caja de 100 g» · precioCon(cafe) HTML, «Caja de 100 g · S/ 90»; si el café se acabó, AGOTADO
-//               enDoce('20:00') «8:00 pm» · colorDe(cafe) «var(--aya)» · AGOTADO «Se acabó esta cosecha»: un café sin precio en config.js
-//               Sin el dato, soles() y metros() devuelven un texto vacío
-//               textoConEnlace(productor) HTML, su texto con el enlace que tenga en config.js
-//   Fotos       foto({ archivo, menor, foco, alt, pie }, { carga, ocupa }) HTML, la <figure class="foto"> · tamanos(foto, ocupa) los
+//               gramosYPrecio(cafe) HTML, «100 g · S/ 90», sin que parta de renglón: es lo que va a la vista, junto a un café
+//               presentacion(cafe) HTML, «Caja de 100 g» · precioCon(cafe) HTML, «Caja de 100 g · S/ 90»: para las fichas
+//               Las dos con precio devuelven AGOTADO, «Se acabó esta cosecha», si el café no tiene precio en config.js
+//               enDoce('20:00') «8:00 pm» · Sin el dato, soles() y metros() devuelven un texto vacío
+//   Color       gotaColor(cafe) HTML, la gota de su color, que se ve solo en modo «papel» · la clase .de-color, el fondo, que se pinta
+//               solo en modo «etiqueta» (base.css, sección 8) · colorDe(cafe) «var(--aya)»
+//   Fotos       foto({ archivo, menor, foco, alt, pie }, { carga, ocupa }) HTML, la <figure class="foto">; sin pie, no lo pinta · tamanos(foto, ocupa) los
 //               atributos src, srcset y medidas · medida(archivo) [ancho, alto] · empaque(cafe, archivo, alt) HTML, el empaque recortado
 //   Pedido      contarPedido() unidades guardadas · pintarCuentaPedido(n) pone el número en la cabecera
 //   La barra    estadoBarra(fecha) { abierta, texto } · pintarEstadoBarra() escribe en cada .estado-barra. Ya corre sola al cargar y
@@ -21,6 +23,17 @@
 const $ = (selector, raiz = document) => raiz.querySelector(selector);
 const $$ = (selector, raiz = document) => [...raiz.querySelectorAll(selector)];
 const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* El modo de color, en <html data-color>: «papel», o «etiqueta» si la dirección lo pide con ?color=etiqueta. Se recuerda mientras dure
+   la pestaña; ?color=papel lo devuelve. Va primero para que nada se pinte en el otro modo. */
+{
+  const CLAVE = 'punto-color', modos = ['papel', 'etiqueta'];
+  let modo = new URLSearchParams(location.search).get('color');
+  try {
+    if (modos.includes(modo)) sessionStorage.setItem(CLAVE, modo); else modo = sessionStorage.getItem(CLAVE);
+  } catch { /* sin almacenamiento, vale solo para esta página */ }
+  document.documentElement.dataset.color = modos.includes(modo) ? modo : 'papel';
+}
 
 const soles = n => (n || n === 0 ?`S/ ${n.toLocaleString('en-US')}` : '');
 const metros = n => (n ? `${n.toLocaleString('en-US')}&nbsp;<span class="u">msnm</span>` : '');
@@ -39,7 +52,7 @@ function tamanos({ archivo, menor }, ocupa) {
 const foto = (f, { carga = 'lazy', ocupa = '41vw' } = {}) => {
   const { foco, alt, pie } = f;
   return `
-  <figure class="foto"><img loading="${carga}" ${tamanos(f, ocupa)} alt="${alt}"${foco ? ` style="--foco:${foco[0]}% ${foco[1]}%"` : ''}><figcaption>${pie}</figcaption></figure>`;
+  <figure class="foto"><img loading="${carga}" ${tamanos(f, ocupa)} alt="${alt}"${foco ? ` style="--foco:${foco[0]}% ${foco[1]}%"` : ''}>${pie ? `<figcaption>${pie}</figcaption>` : ''}</figure>`;
 };
 // Cómo se vende, para el estante, los productores y la suscripción. La cifra no se separa de su unidad; si no cabe, parte antes.
 // Un café sin precio en config.js es uno que se acabó: en lugar de cómo se vende, se dice eso.
@@ -47,29 +60,39 @@ const AGOTADO = 'Se acabó esta cosecha';
 const presentacion = c => `${c.envase} de ${c.gramos}&nbsp;<span class="u">g</span>`;
 // El punto que los separa va en .separa: donde la cifra pasa a su propio renglón, la página lo esconde
 const precioCon = c => (c.precio ? `${presentacion(c)}<span class="separa">&nbsp;·</span> <span class="cifra">${soles(c.precio).replace(' ', '&nbsp;')}</span>` : AGOTADO);
+// A la vista, junto a un café, van solo los gramos y el precio, en un renglón que no se parte
+const gramosYPrecio = c => (c.precio ? `${c.gramos}&nbsp;<span class="u">g</span>&nbsp;·&nbsp;${soles(c.precio).replace(' ', '&nbsp;')}` : AGOTADO);
+// La gota del color de un café. Es la misma forma del recorte. Si el color es casi blanco lleva filo: sobre papel no se vería.
+const FORMA_GOTA = 'M1 .6008C1 .3772.89.3114.5 0C.11.3114 0 .3772 0 .6008A.5.3992 0 0 0 1 .6008Z';
+function esCasiBlanco(cafe) {
+  const hex = getComputedStyle(document.documentElement).getPropertyValue(`--${cafe.id}`).trim();
+  const [r, g, b] = [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
+  return .2126 * r + .7152 * g + .0722 * b > .74;
+}
+const gotaColor = c => `<svg class="gota-color${esCasiBlanco(c) ? ' con-filo' : ''}" style="--c:${colorDe(c)}" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="${FORMA_GOTA}"/></svg>`;
+// La flecha hacia abajo de «Siguiente» y de la primera pantalla en el celular; en la puerta, base.css la gira
+const FLECHA = '<svg class="flecha" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1v13M1 9l5 5 5-5"/></svg>';
 // El empaque recortado de su foto, para que se vea con su color verdadero sobre el del café. El recorte está en base.css (.envase);
 // el de Mamaruntu es distinto, y por eso cada empaque dice de qué café es.
 const empaque = (c, archivo = c.pack, alt = '') => `<span class="envase ${c.envase.toLowerCase()}" data-pack="${c.id}"><img ${tamanos({ archivo })} alt="${alt}"></span>`;
 const enlaceWhatsapp = texto => `https://wa.me/${PUNTO.whatsapp}?text=${encodeURIComponent(texto)}`;
 const externo = 'target="_blank" rel="noopener"';
-const textoConEnlace = ({ texto, enlace }) =>
-  (enlace ? texto.replace(enlace.texto, `<a href="${enlace.url}" ${externo}>${enlace.texto}</a>`) : texto);
 
 const capitulo = PUNTO.capitulos[Number(document.body.dataset.capitulo)];
-const siguienteCapitulo = PUNTO.capitulos[(PUNTO.capitulos.indexOf(capitulo) + 1) % PUNTO.capitulos.length];
 const aqui = c => (c === capitulo ? ' aria-current="page"' : '');
 const LOGO = `${FOTOS}2024/04/punto-logo@4x.png`;
 
 /* Cabecera, índice y el recorte de la gota. La portada no lleva índice, ni arriba ni en su ventana: sus seis puertas ya lo son. */
 const [portada, ...capitulos] = PUNTO.capitulos;
+const siguienteCapitulo = capitulos[(capitulos.indexOf(capitulo) + 1) % capitulos.length];      // el último lleva al primero, no a la portada
 const logo = `<a class="logo" href="${portada.archivo}" aria-label="Punto, ir a la portada"><img src="${LOGO}" width="414" height="139" alt="punto"></a>`;
 document.body.insertAdjacentHTML('afterbegin', `
   <a class="saltar" href="#contenido">Ir al contenido</a>
   <header class="cabecera">
     ${logo}
-    ${capitulo === portada ? '' : `<nav class="indice" aria-label="Índice">${capitulos.map(c => `<a href="${c.archivo}"${aqui(c)}><span>${c.numero} ${c.nombre}</span></a>`).join('')}</nav>
+    ${capitulo === portada ? '' : `<nav class="indice" aria-label="Índice">${capitulos.map(c => `<a href="${c.archivo}"${aqui(c)}><span>${c.nombre}</span></a>`).join('')}</nav>
     <button class="abrir-indice" type="button" aria-haspopup="dialog">Índice</button>`}
-    <a class="abrir-pedido" href="${PUNTO.capitulos.find(c => c.nombre === 'Cafés').archivo}#pedido">Pedido <span class="cuenta">0</span></a>
+    <a class="abrir-pedido" href="${PUNTO.capitulos.find(c => c.nombre === 'Cafés').archivo}#pedido">Pedido <span class="cuenta" hidden>0</span></a>
   </header>`);
 if (capitulo !== portada) {
   document.body.insertAdjacentHTML('beforeend', `
@@ -83,7 +106,7 @@ if (capitulo !== portada) {
   $('.abrir-indice').addEventListener('click', () => $('.ventana-indice').showModal());
 }
 document.body.insertAdjacentHTML('beforeend', `
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="recorte-gota" clipPathUnits="objectBoundingBox"><path d="M1 .6008C1 .3772.89.3114.5 0C.11.3114 0 .3772 0 .6008A.5.3992 0 0 0 1 .6008Z"/></clipPath></svg>`);
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="recorte-gota" clipPathUnits="objectBoundingBox"><path d="${FORMA_GOTA}"/></clipPath></svg>`);
 const cabecera = $('.cabecera');
 
 /* «Pedido», en la cabecera de todas las páginas. El pedido lo arma pedido.js, en Cafés; aquí solo se cuenta lo guardado, con sus mismas
@@ -99,6 +122,7 @@ function contarPedido() {
 function pintarCuentaPedido(n = contarPedido()) {
   $$('.abrir-pedido').forEach(boton => {
     $('.cuenta', boton).textContent = n;
+    $('.cuenta', boton).hidden = n === 0;
     boton.setAttribute('aria-label', `Pedido: ${n} ${n === 1 ? 'café' : 'cafés'}`);
     boton.hidden = capitulo === portada && n === 0;
   });
@@ -116,26 +140,33 @@ document.addEventListener('click', e => {
   if (fuera || e.target.closest('.cerrar')) ventana.close();
 });
 
-/* Puerta del capítulo siguiente y pie, al final de la última pantalla. El pie va dentro de una pantalla: ahí un <footer> no cuenta
-   como pie de página para los lectores de pantalla, y por eso es una <section> con nombre. */
-const htmlPuerta = c => `<a class="puerta" href="${c.archivo}"><span class="mono">${c.numero}</span> <b>${c.nombre}</b>${c.frase && ` <i>${c.frase}</i>`}</a>`;      // la Portada no tiene frase
-const htmlPie = `
-  <section class="pie" aria-label="Pie de página">
-    <img class="pie-logo" src="${LOGO}" width="414" height="139" alt="punto">
-    <nav aria-label="Capítulos, en el pie"><ul class="mono">${capitulos.map(c => `<li><a href="${c.archivo}"${aqui(c)}>${c.numero} ${c.nombre}</a></li>`).join('')}</ul></nav>
-    <ul>
-      <li><a href="${PUNTO.instagram}" ${externo}>Instagram</a></li>
-      <li><a href="${PUNTO.facebook}" ${externo}>Facebook</a></li>
-      <li><a href="mailto:${PUNTO.correo}">${PUNTO.correo}</a></li>
-      <li><a href="mailto:${PUNTO.correo}?subject=Quiero%20recibir%20el%20bolet%C3%ADn">Recibir el boletín</a></li>
-      <li><a href="${PUNTO.privacidad}" ${externo}>Política de privacidad</a></li>
-    </ul>
-    <p class="pie-nota mono">Propuesta de Folio. No es la web oficial de Punto Café.</p>
+/* El cierre de cada capítulo, siempre en su propia pantalla: la puerta al siguiente, sobre su foto, y el pie. El pie va dentro de una
+   pantalla: ahí un <footer> no cuenta como pie de página para los lectores de pantalla, y por eso es una <section> con nombre.
+   La foto es "puerta", en config.js, o si no la tiene, "foto". Llena la ventana: si tiene "grande", el navegador puede elegirla. */
+function htmlCierre({ archivo, nombre, frase, foto, puerta: f = foto }) {
+  const juego = [f.menor, f.archivo, f.grande].filter(Boolean).map(a => `${FOTOS + a} ${medida(a)[0]}w`).join(', ');
+  const [ancho, alto] = medida(f.archivo);
+  return `
+  <section class="pantalla cierre" id="lo-que-sigue" data-tono="oscuro" aria-label="Siguiente capítulo">
+    <a class="puerta" href="${archivo}"><img src="${FOTOS + f.archivo}" srcset="${juego}" sizes="(max-width: 760px) 60vw, 100vw" width="${ancho}" height="${alto}" loading="lazy" alt="" style="--foco:${f.foco[0]}% ${f.foco[1]}%;--acerca:${f.acerca || 1}"><b>${nombre}</b> <span><i>${frase}</i>${FLECHA}</span></a>
+    <section class="pie" aria-label="Pie de página">
+      <ul>
+        <li><a href="${PUNTO.instagram}" ${externo}>Instagram</a></li>
+        <li><a href="${PUNTO.facebook}" ${externo}>Facebook</a></li>
+        <li><a href="mailto:${PUNTO.correo}">${PUNTO.correo}</a></li>
+        <li><a href="mailto:${PUNTO.correo}?subject=Quiero%20recibir%20el%20bolet%C3%ADn">Boletín</a></li>
+        <li><a href="${PUNTO.privacidad}" ${externo}>Privacidad</a></li>
+      </ul>
+      <p class="pie-nota">Propuesta de Folio. No es la web oficial de Punto Café.</p>
+    </section>
   </section>`;
+}
 
 /* En el celular, lo que no entra en una pantalla pasa a la suya. Las piezas con data-aparte="id" salen de su pantalla y forman otra
-   con esa dirección, justo después; en un ancho mayor vuelven a su sitio. La puerta y el pie son una de esas piezas.
-   La pantalla nueva se llama como dice la primera pieza, con aria-labelledby o con data-aparte-nombre. */
+   con esa dirección, justo después; en un ancho mayor vuelven a su sitio.
+   La pantalla nueva se llama como dice la primera pieza, con aria-labelledby o con data-aparte-nombre.
+   Las piezas quedan como están escritas; si ahí deben leerse en otro orden, data-aparte-orden="1" (2, 3…) la pone detrás de las que no
+   lo llevan. Así Tab y el lector de pantalla siguen lo que se ve, cosa que «order», en CSS, no hace. */
 const celular = matchMedia('(max-width: 760px)');
 const apartes = new Map();       // id → la pantalla nueva, la pantalla de donde salen sus piezas, y cada pieza con la marca de su sitio
 function anotarApartes() {
@@ -153,6 +184,8 @@ function anotarApartes() {
     pieza.before(marca);
     apartes.get(id).piezas.push({ pieza, marca });
   });
+  const orden = ({ pieza }) => Number(pieza.dataset.aparteOrden) || 0;
+  apartes.forEach(({ piezas }) => piezas.sort((a, b) => orden(a) - orden(b)));
 }
 function repartir() {
   // Al revés: cada una se pone justo detrás de su madre, y así quedan en el orden en que están escritas
@@ -162,28 +195,26 @@ function repartir() {
   });
 }
 
-/* El paso entre pantallas. Lo hace el navegador con scroll-snap; aquí van el botón, el contador, el teclado y una ayuda para la
-   rueda (acompanar). Cómo funciona todo junto está al inicio de base.css. */
+/* El paso entre pantallas. Lo hace el navegador con scroll-snap; aquí van «Siguiente», los puntos, el teclado y una ayuda para la
+   rueda (acompanar). Cómo funciona todo junto está al inicio de base.css.
+   La portada no lleva cierre. Si es una sola pantalla no hay entre qué pasar; si en el celular se reparte en dos, sí. */
 function prepararPantallas() {
   let pantallas = $$('.pantalla'), ultima = pantallas.length - 1;
   if (ultima < 0) return;
   const conAjuste = matchMedia('(min-height: 560px)');
   const dos = n => String(n).padStart(2, '0');
-  let actual = 0, pendiente = false, avance = null;
+  let actual = 0, pendiente = false, avance = null, cierre = null;
 
-  if (ultima > 0) {
-    pantallas[ultima].insertAdjacentHTML('beforeend', htmlPuerta(siguienteCapitulo) + htmlPie);
-    $$('.puerta, .pie', pantallas[ultima]).forEach(pieza => { pieza.dataset.aparte = 'lo-que-sigue'; });
+  if (capitulo !== portada || ultima > 0 || $('[data-aparte]')) {
+    if (capitulo !== portada) {
+      $('main').insertAdjacentHTML('beforeend', htmlCierre(siguienteCapitulo));
+      cierre = $('.cierre');
+    }
     anotarApartes();
-    // La pantalla de la puerta lleva el fondo con que empieza el capítulo siguiente
-    const cierre = apartes.get('lo-que-sigue').seccion;
-    cierre.className = `pantalla cierre ${siguienteCapitulo.fondo}`;
-    cierre.dataset.tono = siguienteCapitulo.fondo === 'marmol' ? 'oscuro' : 'claro';
-    cierre.removeAttribute('style');
-    cierre.setAttribute('aria-label', 'Siguiente capítulo');
-    $('main').insertAdjacentHTML('afterend', `
+    // Antes de <main>: así Tab llega a «Siguiente» al salir de la cabecera. Al final no se alcanzaría: en el cierre está escondido
+    $('main').insertAdjacentHTML('beforebegin', `
       <nav class="avance" aria-label="Pantallas de este capítulo">
-        <a class="siguiente" href="#">Siguiente</a>
+        <a class="siguiente" href="#">Siguiente ${FLECHA}</a>
         <div class="contador"></div>
       </nav>`);
     avance = $('.avance');
@@ -193,10 +224,14 @@ function prepararPantallas() {
     repartir();
     pantallas = $$('.pantalla');
     ultima = pantallas.length - 1;
-    pantallas.forEach((p, i) => { p.tabIndex = -1; p.classList.toggle('con-puerta', i === ultima); });
+    pantallas.forEach(p => { p.tabIndex = -1; });
+    avance.hidden = ultima === 0;
     $('.contador', avance).innerHTML = `
-      <p class="mono"><span class="oculto">Pantalla </span><span class="numero"></span> / ${dos(pantallas.length)}</p>
+      <p class="oculto">Pantalla <span class="numero"></span> / ${dos(pantallas.length)}</p>
       <div class="puntos">${pantallas.map((p, i) => `<a href="#${p.id}" aria-label="Pantalla ${i + 1} de ${pantallas.length}"></a>`).join('')}</div>`;
+    // Donde no hay barra, la flecha de la primera pantalla (base.css la muestra solo ahí)
+    $('.hay-mas')?.remove();
+    if (ultima > 0) pantallas[0].insertAdjacentHTML('beforeend', `<a class="hay-mas" href="#${pantallas[1].id}" aria-label="Pantalla siguiente">${FLECHA}</a>`);
   }
 
   // Las pantallas con entrada (base.css, sección 8) esperan a que se llegue a ellas y a que su foto haya cargado
@@ -227,14 +262,11 @@ function prepararPantallas() {
   const irAnterior = i => irA(i, Math.max(caja(i).top, caja(i).bottom - innerHeight) + scrollY);   // si es larga, se llega a su final
 
   // Si la pantalla es más alta que la ventana, primero se termina de leer y después se pasa a la otra.
-  // Devuelve false cuando ya no queda nada en el capítulo.
   function avanzar() {
-    if (destino !== null) { if (destino < ultima) irA(destino + 1); return true; }
+    if (destino !== null) { if (destino < ultima) irA(destino + 1); return; }
     const resto = caja(actual).bottom - innerHeight;
     if (resto > 8) deslizar(scrollY + Math.min(resto, innerHeight * .8));
     else if (actual < ultima) irA(actual + 1);
-    else return false;
-    return true;
   }
   function retroceder() {
     if (destino !== null) return irA(Math.max(0, destino - 1));
@@ -324,15 +356,21 @@ function prepararPantallas() {
     pendiente = false;
     vestir(cabecera, cabecera.offsetHeight / 2, true);
     if (!avance) return;
-    vestir(avance, innerHeight - avance.offsetHeight / 2, false);
+    // En una ventana baja la primera pantalla pasa del borde: ahí la flecha quedaría cortada, y sobra
+    const flecha = $('.hay-mas');
+    if (flecha) flecha.hidden = pantallas[0].offsetHeight > innerHeight + 4;
+    vestir(avance, innerHeight - 28, false);      // a media barra
     situar();
     if (destino === null || destino === actual) entrar(pantallas[actual]);       // no las que solo se cruzan de camino a otra
     $('.numero', avance).textContent = dos(actual + 1);
     $$('.puntos a', avance).forEach((a, i) => { if (i === actual) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-    const alFinal = actual === ultima && caja(ultima).bottom <= innerHeight + 8;
-    const boton = $('.siguiente', avance);
-    boton.href = alFinal ? siguienteCapitulo.archivo : `#${pantallas[Math.min(actual + 1, ultima)].id}`;
-    if (alFinal) boton.setAttribute('aria-label', `Siguiente: ${siguienteCapitulo.numero} ${siguienteCapitulo.nombre}`); else boton.removeAttribute('aria-label');
+    // En el cierre la puerta ya es el siguiente: «Siguiente» se esconde y los puntos suben sobre el pie
+    const enCierre = pantallas[actual] === cierre, boton = $('.siguiente', avance);
+    if (enCierre) avance.style.setProperty('--alto-pie', `${$('.pie', cierre).offsetHeight}px`);
+    avance.classList.toggle('en-cierre', enCierre);
+    if (enCierre && document.activeElement === boton) cierre.focus({ preventScroll: true });
+    boton.hidden = enCierre;
+    boton.href = `#${pantallas[Math.min(actual + 1, ultima)].id}`;
   }
   const pedirCuadro = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(actualizar); } };
   addEventListener('scroll', pedirCuadro, { passive: true });
@@ -353,7 +391,7 @@ function prepararPantallas() {
     const { id } = pantallas[actual];
     montar();
     destino = paso = null;
-    actual = partida = Math.max(0, id === 'lo-que-sigue' ? ultima : enDireccion(`#${id}`));
+    actual = partida = Math.max(0, enDireccion(`#${id}`));
     deslizar(caja(actual).top + scrollY, 'instant');
     reposo = scrollY;
     actualizar();
@@ -370,8 +408,8 @@ function prepararPantallas() {
 
   $('.siguiente', avance).addEventListener('click', e => {
     const antes = actual;
-    if (!avanzar()) return;
     e.preventDefault();
+    avanzar();
     if (conTeclado(e) && (destino ?? actual) !== antes) enfocar();
   });
   // Con «atrás» se vuelve a la pantalla que dice la dirección; sin ninguna, a la primera
@@ -381,7 +419,7 @@ function prepararPantallas() {
     irA(i);
     enfocar(pantallas[i]);
   });
-  // Los enlaces a una pantalla de la misma página (los puntos del contador, los nombres de Productores)
+  // Los enlaces a una pantalla de la misma página (los puntos, la flecha del celular, los nombres de Productores)
   document.addEventListener('click', e => {
     const enlace = e.target.closest('a[href^="#"]:not(.siguiente)');
     if (!enlace) return;
@@ -389,7 +427,7 @@ function prepararPantallas() {
     const i = enDireccion(enlace.hash);
     if (i < 0) return;
     e.preventDefault();
-    if (!enlace.closest('.avance')) { history.pushState(null, '', enlace.hash); pantallas[i].focus({ preventScroll: true }); }
+    if (!enlace.closest('.avance, .hay-mas')) { history.pushState(null, '', enlace.hash); pantallas[i].focus({ preventScroll: true }); }
     irA(i);
     if (conTeclado(e)) enfocar(pantallas[i]);
   });

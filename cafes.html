@@ -28,38 +28,38 @@
 <main class="capitulo" id="contenido">
 <!-- El filtro, el estante y la ficha los pinta cafes.js; el pedido, pedido.js -->
 <section class="pantalla" id="la-cosecha" data-tono="claro" aria-labelledby="t-cosecha">
-  <p class="mono">01 · Cafés</p>
   <div class="cosecha-cabeza">
     <h1 class="titular-portada" id="t-cosecha">La cosecha</h1>
-    <div>
-      <p>Siete cafés peruanos, tostados en Lima. Seis llevan primero el nombre de quien los cultivó; el séptimo, Miski, es la mezcla de la casa.</p>
-      <div class="filtro" role="group" aria-labelledby="t-filtro">
-        <p id="t-filtro">¿Cómo lo preparas?</p>
-        <div class="filtro-opciones"></div>
-        <p class="oculto" id="resultado-filtro" aria-live="polite"></p>
-      </div>
+    <button class="abrir-filtro enlace" type="button" aria-expanded="false" aria-controls="filtro">Filtrar</button>
+    <div class="filtro" id="filtro" role="group" aria-labelledby="t-filtro">
+      <p id="t-filtro">¿Cómo lo preparas?</p>
+      <div class="filtro-opciones"></div>
     </div>
+    <p class="oculto" id="resultado-filtro" aria-live="polite"></p>
   </div>
-  <ul class="estante"></ul>
+  <div class="estante-marco">
+    <ul class="estante"></ul>
+    <button class="mover" type="button" aria-label="Ver más cafés" hidden></button>
+  </div>
 </section>
 
 <section class="pantalla carton" id="como-se-pide" data-tono="claro" aria-labelledby="t-pide">
-  <h2 class="titular" id="t-pide">Se pide por WhatsApp</h2>
   <div class="mitades">
-    <ol class="pasos">
-      <li>Eliges tus cafés.</li>
-      <li>Nos llega tu pedido por WhatsApp.</li>
-      <li>Lo recoges en Miraflores o te lo enviamos.</li>
-    </ol>
-    <ul class="salidas">
-      <li><h3>¿Lo quieres todos los meses?</h3> <a class="enlace" href="suscripcion.html">Suscripción</a></li>
-      <li><h3>¿Es para tu negocio?</h3> <a class="enlace" href="lab.html#negocio">Café para hoteles, restaurantes, cafeterías y oficinas</a></li>
-    </ul>
+    <div class="grupo columna">
+      <h2 class="titular" id="t-pide">Se pide por WhatsApp</h2>
+      <ol class="pasos">
+        <li>Eliges tus cafés.</li>
+        <li>Nos llega tu pedido por WhatsApp.</li>
+        <li>Lo recoges en Miraflores o te lo enviamos.</li>
+      </ol>
+      <p class="salidas aparte"><span>¿Todos los meses? <a class="enlace" href="suscripcion.html">Suscripción</a></span> <span class="punto-medio" aria-hidden="true">·</span> <span>¿Para tu negocio? <a class="enlace" href="lab.html#negocio">Punto Lab</a></span></p>
+    </div>
+    <figure class="foto sangre-der"><img loading="lazy" src="fotos/2026/12/DSCF9927-1-600x750.jpg" width="600" height="750" alt="Caja de Cedruyoc sobre mármol verde"></figure>
   </div>
 </section>
 </main>
 
-<dialog class="ficha" aria-labelledby="ficha-nombre">
+<dialog class="ficha de-color" aria-labelledby="ficha-nombre">
   <div class="ficha-barra mono">
     <p class="ficha-cual" aria-live="polite"></p>
     <a class="ficha-anterior enlace" href="#">Anterior</a>

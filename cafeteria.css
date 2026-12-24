@@ -1,91 +1,66 @@
-/* 1. Las barras. El titular arriba; abajo, si está abierto, dónde y a qué hora; a la derecha, la fachada entera. */
-.barra { flex: 1; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) min(44vw, calc(var(--alto) * .7715)); gap: 20px clamp(24px, 4.4vw, 72px); }
-.barra .titular-portada { margin-top: .1em; }
-.barra-entrada p { margin-top: .5em; font-size: 1.1em; }
-.barra .foto { grid-area: 1 / 2 / 3 / 3; align-self: end; aspect-ratio: 645 / 836; margin-top: calc(-1.4 * var(--rotulo)); }      /* sube lo que mide el rótulo */
-.barra .foto img { transform: scale(1.02); transform-origin: 0 50%; }      /* el archivo trae una franja blanca en su borde derecho */
-.barra-datos { align-self: end; }
-.barra .estado-barra { margin-bottom: .55em; font-size: clamp(26px, min(2.5vw, 4.4svh), 42px); letter-spacing: -.018em; }
-.locales, .horario { display: grid; gap: 0 clamp(20px, 2.4vw, 40px); border-top: 1px solid rgb(28 28 28 / .32); }
-.locales { grid-template-columns: 1fr 1fr; padding: 12px 0 6px; }
-.locales li { display: flex; flex-direction: column; align-items: start; }
-.locales b { font-weight: 400; font-size: 1.4em; line-height: 1.15; letter-spacing: -.012em; }
-.horario { grid-template-columns: repeat(3, auto); justify-content: space-between; padding-top: 14px; }
-.fiestas { margin-top: 6px; }
+/* La letra de los datos (el estado, los distritos, las horas y la carta) es una sola: así cada pantalla usa cuatro tamaños */
+:root { --dato: clamp(24px, 1.5vw, 28px); }
+
+/* 1. Las barras: titular, estado y locales en un grupo, en el margen del logotipo; a la derecha, la fachada a sangre. La foto no pasa
+   del 48 %: más ancha, a 1905 × 940 el encuadre pierde el letrero o la mesa. */
+.barra { grid-template-columns: minmax(0, 1fr) calc(48vw - var(--borde)); }
+.barra .foto img { object-position: 0 11%; transform: scale(1.02); transform-origin: 0 50%; }      /* se ve el letrero; el archivo trae una franja blanca en su borde derecho */
+.momento { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.barra .estado-barra { font-size: var(--dato); letter-spacing: -.012em; }
+.locales { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--en-grupo); }
+.locales li { display: flex; flex-direction: column; align-items: flex-start; }
+.locales b { margin-bottom: 6px; font-weight: 400; font-size: var(--dato); line-height: 1.15; letter-spacing: -.012em; }
+
+/* El horario completo, en su ventana */
+.ventana-horario { width: min(100% - 2 * var(--borde), 560px); max-height: calc(100% - 48px); margin: auto; padding: clamp(24px, 3vw, 48px); background: var(--papel); overflow-y: auto; }
+.ventana-horario-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+.horario { display: grid; gap: 24px; margin-block: 32px; }
+.horario dd { font-size: var(--dato); }
 .fiestas a { padding-block: 11px; }      /* 44 px de toque sin abrir el renglón */
 @media (hover: hover) { .fiestas a:hover { text-decoration-thickness: 2px; } }
 
-/* 2. La carta. La foto entera a la izquierda, al revés que en la pantalla anterior. Los renglones se separan con aire y sin líneas,
-   con el rótulo encima: así se lee como una carta y no como una tabla. */
-.carta { flex: 1; display: grid; grid-template: auto 1fr / min(36vw, calc(var(--alto) * .6667)) minmax(0, 1fr); gap: 20px clamp(28px, 7vw, 120px); }
-.carta .foto { grid-area: 1 / 1 / 3 / 2; align-self: end; aspect-ratio: 2 / 3; }
-.carta-texto { grid-area: 1 / 2; }
-.carta dl { display: grid; gap: clamp(8px, 2.5svh, 26px); margin-top: clamp(14px, 4svh, 40px); }
-.carta dd { font-size: clamp(22px, min(2.1vw, 3.7svh), 34px); line-height: 1.15; letter-spacing: -.012em; text-wrap: balance; }
-.carta .enlace { margin-block: -12px; margin-left: .5em; font-size: var(--texto); letter-spacing: 0; }      /* 44 px de toque sin abrir el renglón */
-.ganado { grid-area: 2 / 2; align-self: end; display: grid; gap: 4px; }
-.ganado li { text-wrap: balance; }
+/* 2. La carta: la foto a la izquierda, al revés que en la pantalla anterior. Los renglones se separan con aire y sin líneas, con el
+   rótulo encima: así se lee como una carta y no como una tabla. */
+.carta { grid-template-columns: calc(46vw - var(--borde)) minmax(0, 1fr); }
+.carta .foto img { object-position: 50% 0; }      /* el filtro y la gota que cae */
+.renglones { display: grid; gap: 36px; }
+.renglones dt { margin-bottom: 6px; }
+.renglones dd { font-size: var(--dato); line-height: 1.15; letter-spacing: -.012em; text-wrap: balance; }
+.renglones .enlace { margin-block: -12px; margin-left: .4em; font-size: var(--texto); letter-spacing: 0; }      /* 44 px de toque sin abrir el renglón */
 
 /* 3. Lo de casa: el perro y el contacto a la izquierda; el mapa, grande, a la derecha */
-.casa { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px clamp(24px, 5vw, 88px); align-items: center; }
-.perro { width: 176px; margin-bottom: 18px; }
-.casa .titular { font-size: clamp(36px, 5.4vw, 88px); line-height: .98; letter-spacing: -.028em; }
-.terraza { margin-top: .7em; font-size: 1.1em; }
-.contacto { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: .5em; }
-.mapa { display: flex; flex-direction: column; align-items: center; }
-.mapa img { width: auto; height: min(40svh, 34vw); }
+.casa { grid-template-columns: minmax(0, var(--columna)) minmax(44%, 1fr); }
+.perro { width: 176px; }
+.contacto { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.mapa { align-self: center; display: flex; flex-direction: column; align-items: center; }      /* el dibujo ya trae su aire abajo */
+.mapa img { width: min(100%, 62svh); }
 
-@media (max-height: 700px) and (min-width: 761px) {
-  .barra .estado-barra { margin-bottom: .35em; }
-  .locales { padding: 6px 0 0; }
-  .horario { padding-top: 8px; }
-  .perro { width: 132px; margin-bottom: 8px; }
-  .terraza { margin-top: .4em; }
-  .contacto { margin-top: 0; }
-}
-/* Tableta de pie: la fachada, entera, a la derecha del titular; los datos, debajo y a todo el ancho */
-@media (min-width: 761px) and (max-width: 1020px) and (orientation: portrait) {
-  .barra { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) min(55vw, calc((var(--alto) - 300px) * .7715)); }
-  .barra .foto { grid-area: 1 / 2; align-self: start; }
-  .barra-datos { grid-column: 1 / -1; }
-}
+/* En tableta el titular de pantalla mide de 28 a 33 px: los datos bajan para no competir con él */
+@media (max-width: 1020px) { :root { --dato: 22px; } }
+
 @media (max-width: 760px) {
-  /* La fachada, entera: su ancho sale del alto que dejan el titular y el estado */
-  .barra { grid-template: auto 1fr auto / minmax(0, 1fr); gap: 16px; }
-  .barra .foto { grid-area: 2 / 1; align-self: center; margin: 0; width: min(100%, max(200px, calc((var(--alto) - 190px) * .7715))); }
-  .barra-entrada p { margin-top: .2em; font-size: 1em; }
-  /* El estado cambia con la hora y puede ser largo («Ya cerramos. Mañana es feriado: confirma por WhatsApp»):
-     con esta letra ocupa dos renglones como mucho */
-  .barra .estado-barra { margin-bottom: 0; font-size: clamp(20px, 5.8vw, 26px); }
-  /* Los locales y el horario, en su pantalla: los distritos hacen de titular y cada día va en su renglón */
-  .locales { grid-template-columns: minmax(0, 1fr); gap: clamp(8px, 3svh, 28px); margin-bottom: auto; padding: 0; border: 0; }
-  .locales b { font-size: clamp(36px, 11vw, 56px); line-height: 1.05; letter-spacing: -.022em; }
-  .horario { grid-template-columns: minmax(0, 1fr); padding: 0; border: 0; }
-  .horario .dato { flex-direction: row; justify-content: space-between; align-items: baseline; padding-block: clamp(6px, 1.4svh, 14px); border-top: 1px solid rgb(28 28 28 / .32); }
-  .horario dt { order: 0; margin: 0; }
-  .fiestas { margin: 0; padding-top: clamp(6px, 1.4svh, 14px); border-top: 1px solid rgb(28 28 28 / .32); }
-  .carta { display: flex; flex-direction: column; }
-  .carta-texto { flex: 1; display: flex; flex-direction: column; }
-  .carta dl { flex: 1; align-content: space-evenly; margin-top: 8px; }
-  .carta dd { font-size: clamp(20px, 6vw, 25px); }
-  .carta .enlace { margin-left: 0; }
-  /* La foto, entera: su ancho sale del alto que dejan los reconocimientos */
-  #lo-ganado { justify-content: center; gap: 18px; }
-  #lo-ganado .foto { width: min(100%, calc((100svh - var(--cabecera) - var(--barra) - 156px) * .6667)); aspect-ratio: 2 / 3; }
-  #lo-ganado .ganado { align-self: start; gap: 6px; }
-  /* El mapa ocupa el alto que deja lo demás */
-  .casa { grid-template: auto minmax(180px, 1fr) / minmax(0, 1fr); }
-  .perro { width: 120px; margin-bottom: 8px; }
-  .terraza { margin-top: .4em; font-size: 1em; }
-  .contacto { gap: 0 20px; margin-top: 0; }
-  .mapa { align-self: stretch; contain: size; justify-content: center; }
-  .mapa img { flex: 0 1 min(380px, 82vw); min-height: 0; height: auto; object-fit: contain; }
+  /* Todo en una pantalla: el titular, la fachada de filo a filo, el estado y los dos locales, uno al lado del otro. La foto toma el
+     alto que sobra; si falta, la pantalla crece */
+  .barra { display: flex; flex-direction: column; gap: 24px; }
+  .barra .grupo { display: contents; }
+  .barra .foto { order: 1; flex: 1 0 220px; }
+  .momento { order: 2; gap: 0; }
+  .barra .locales { order: 3; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: calc(var(--entre-grupos) - 24px); }
+  /* La foto llega hasta el pie de su pantalla, y los renglones van en la siguiente */
+  .carta { display: flex; flex-direction: column; gap: 24px; }
+  .carta .grupo { order: -1; margin-block: 0; }
+  .carta .foto { flex: 1 0 320px; margin-bottom: calc(var(--aire) * -1); }
+  .renglones { margin-block: auto; }
+  .renglones .enlace { margin-left: 0; }
+  /* El perro, las líneas y el contacto; debajo, el mapa. Si la ventana es baja, la pantalla crece */
+  .casa { grid-template: auto auto / minmax(0, 1fr); align-content: space-evenly; }
+  .casa .grupo { margin: 0; }
+  .perro { width: 120px; }
+  .mapa img { width: min(100%, 250px); }
 }
-/* Celular bajo (360 × 640, 375 × 667): se aprietan los márgenes para que el estado de dos renglones también quepa en la pantalla */
-@media (max-width: 760px) and (max-height: 700px) {
-  .barra { gap: 10px; }
+
+/* Sin JavaScript no se pintan el estado, los locales, la carta ni el contacto: se esconde su sitio, y las fotos conservan un alto propio */
+@media (scripting: none) {
+  .momento, .locales, .renglones, .contacto { display: none; }
+  .barra .foto, .carta .foto { min-height: 420px; }
 }
-/* Sin JavaScript no se pintan los locales, el horario ni el contacto: se esconde su sitio */
-@media (scripting: none) { .barra-datos, .contacto { display: none; } }
-/* Y en el celular la foto de la carta se queda en su pantalla: sin un ancho propio no se vería */
-@media (scripting: none) and (max-width: 760px) { .carta .foto { align-self: start; width: min(100%, 300px); } }

@@ -25,26 +25,27 @@
     <p>Para ver esta página completa, activa JavaScript.</p>
   </nav>
 </noscript>
-<!-- Los nombres, los peldaños y la pantalla de cada productor los pinta productores.js con los datos de config.js -->
+<!-- La lista de la entrada, las pantallas de los productores y sus fichas las pinta productores.js con los datos de config.js -->
 <main class="capitulo" id="contenido">
+<!-- 1. Quiénes son, de la finca más alta a la más baja. La lista es también el índice del capítulo. -->
 <section class="pantalla" id="indice" data-tono="claro" aria-labelledby="t-indice">
-  <p class="mono">02 · Productores</p>
   <div class="entrada">
-    <h1 class="titular-portada" id="t-indice">Tiene nombre</h1>
-    <p>Más de 223 mil familias participan en la cadena del café en el Perú. Estas son cinco de las que cultivan los cafés de Punto. Les compramos directo, y aquí su nombre va primero.</p>
+    <div class="grupo columna">
+      <h1 class="titular-portada" id="t-indice">Tiene nombre y&nbsp;lugar</h1>
+      <p>Cinco de las familias que cultivan nuestros cafés, de la finca más alta a la más baja. Tres han estado entre los ganadores de la Taza de Excelencia Perú.</p>
+    </div>
+    <ol class="por-altura"></ol>
   </div>
-  <ol class="nombres abajo"></ol>
 </section>
 
-<section class="pantalla con-entrada" id="la-escalera" data-tono="claro" aria-labelledby="t-escalera">
-  <div class="entrada">
-    <h2 class="titular" id="t-escalera">Tiene lugar</h2>
-    <p>El 70&nbsp;% del café peruano crece por encima de los 1,400 metros de altura. Los de Punto vienen de Cusco, Amazonas y Pasco.</p>
-  </div>
-  <div class="escalera"></div>
-  <p class="mono esquina">Fuente: Junta Nacional del Café, 2026</p>
-</section>
+<!-- 2 a 6. Una pantalla por productor: las pone aquí productores.js -->
 </main>
+
+<!-- La ficha de cada productor, que se abre con «Conocer la finca» -->
+<dialog class="ficha-productor de-color" aria-labelledby="ficha-nombre">
+  <div class="ficha-barra"><button class="cerrar mono" type="button">Cerrar</button></div>
+  <article class="ficha-cuerpo"></article>
+</dialog>
 
 <script src="config.js"></script>
 <script src="comun.js"></script>

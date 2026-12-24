@@ -1,13 +1,13 @@
 // La portada: al señalar una puerta cambian la línea, la foto de la ventana y su pie.
 // Las líneas y los pies están puestos desde el inicio, uno sobre otro, y solo cambia cuál se ve: nada se mueve de sitio.
-// La primera línea dice qué es Punto: está puesta al entrar y vuelve al salir de las puertas.
-const fotosPortada = [...new Map(PUNTO.capitulos.map(c => [c.foto.archivo, c.foto])).values()];   // Portada y Nosotros comparten foto
+// La primera línea dice qué es Punto y está en index.html: se ve al entrar y vuelve al salir de las puertas.
+const fotosPortada = [...new Map(PUNTO.capitulos.map(c => [c.foto.archivo, c.foto])).values()];   // una por archivo
 const gota = $('.ventana-gota'), puertas = $('.portada-puertas');
 
-$('.portada-lineas').innerHTML = PUNTO.capitulos.map((c, i) => `<p id="linea-${i}">${c.linea}</p>`).join('');
-$('.portada-pie').innerHTML = fotosPortada.map(f => `<span>${f.pie.replace(/ · (.+)/, '<span class="separa"> · </span><span class="junto">$1</span>')}</span>`).join('');   // si no caben juntos, el lugar baja entero y el punto que los separa se esconde
+$('.portada-lineas').insertAdjacentHTML('beforeend', capitulos.map((c, i) => `<p id="linea-${i + 1}">${c.linea}</p>`).join(''));
+$('.portada-pie').innerHTML = fotosPortada.map(f => `<span>${f.pie}</span>`).join('');
 $('ol', puertas).innerHTML = capitulos.map((c, i) => `
-  <li><a href="${c.archivo}" aria-describedby="linea-${i + 1}"><span class="mono">${c.numero}</span><b>${c.nombre}</b><i>${c.frase}</i></a></li>`).join('');
+  <li><a href="${c.archivo}" aria-describedby="linea-${i + 1}">${c.nombre}</a></li>`).join('');
 
 // Una imagen por archivo: se crea la primera vez que hace falta
 const enVentana = new Map();

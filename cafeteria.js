@@ -9,7 +9,8 @@ $('.horario').innerHTML = [['Lunes a sábado', 'semana'], ['Domingos', 'domingo'
   `<div class="dato"><dt>${dia}</dt><dd>${PUNTO.horario[clave].map(enDoce).join(' a ')}</dd></div>`).join('');
 // En esos dos días el horario de feriados no vale: se pide confirmar
 $('.fiestas').innerHTML = `Navidad y Año Nuevo: <a href="${enlaceWhatsapp('Hola, Punto. ¿Abren en Navidad o Año Nuevo?')}" ${externo}>confirma por WhatsApp</a>`;
-$('.carta dl').innerHTML = PUNTO.carta.map(({ rotulo, texto, enlace }) =>
+$('.ver-horario').addEventListener('click', () => $('.ventana-horario').showModal());      // la cierran «Cerrar», Esc o tocar fuera: comun.js
+$('.renglones').innerHTML = PUNTO.carta.map(({ rotulo, texto, enlace }) =>
   `<div><dt class="mono">${rotulo}</dt><dd>${texto}${enlace ? ` <a class="enlace" href="${enlace.url}">${enlace.texto}</a>` : ''}</dd></div>`).join('');
 $('.contacto').innerHTML = `
   <li><a class="enlace" href="${enlaceWhatsapp('Hola, Punto.')}" ${externo}>WhatsApp ${PUNTO.telefono}</a></li>

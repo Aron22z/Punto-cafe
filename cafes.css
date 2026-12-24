@@ -1,117 +1,132 @@
-/* 1. El estante: siete etiquetas, una al lado de la otra y de borde a borde. Debajo queda la franja del botón y el contador.
-   Los tres tramos de cada una (quién y dónde, el empaque, el nombre con su sabor y su precio) se alinean entre todas. */
-#la-cosecha { padding-bottom: var(--barra); }
-.cosecha-cabeza { display: grid; grid-template-columns: auto minmax(0, 34em); justify-content: space-between; align-items: end; gap: 8px clamp(24px, 5vw, 88px); margin-top: 6px; }
-.cosecha-cabeza .titular-portada { font-size: clamp(44px, min(7vw, 12svh), 120px); padding-bottom: .1em; }
-.filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
-@media (scripting: none) { .filtro { display: none; } }      /* las opciones las pinta cafes.js */
-.filtro-opciones { display: flex; flex-wrap: wrap; gap: 0 20px; }
-.filtro-opciones button { flex: none; min-height: 44px; min-width: 44px; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .28em; white-space: nowrap; }
+/* 1. El estante: siete piezas en fila, y nada más. Cada una lleva cuatro textos y su empaque: productor, nombre, a qué sabe y gramos con
+   precio. Lo demás está en la ficha.
+   - Entre dos empaques hay 60 px: 30 de margen interior por lado. Así, en modo «etiqueta», los colores se tocan sin tocar el texto.
+   - Un empaque mide 160 px de ancho o más (--pack). Con 1800 px o más caben las siete; con menos entran las que caben enteras (--caben), y
+     la fila se desliza de lado y se detiene en cada café. De la que sigue asoma solo el filo del empaque: sus textos esperan a que
+     llegue (.asoma, de cafes.js). Una flecha en el margen (.mover) avanza la fila; en el celular basta el dedo.
+   - Los tres tramos (quién, el empaque, el nombre con lo suyo) se alinean entre todas, y los empaques se apoyan en la misma línea. */
+#la-cosecha {
+  --margen: 30px;                                /* margen interior de cada pieza, a los lados */
+  --pie: 24px;                                   /* y arriba y abajo */
+  --cabeza: calc(var(--titular-portada) + 56px); /* el titular y lo que lo separa del estante */
+  --textos: 218px;                               /* los textos de una pieza, con sus distancias */
+  --pack-alto: calc(var(--alto) - var(--cabeza) - var(--textos));
+  --pack: min(100%, max(160px, var(--pack-alto) * .591));      /* .591: el ancho de una bolsa entre su alto */
+  --pieza: 244px;                                /* lo mínimo que mide una pieza */
+  --caben: 7;
+  --de-mas: 0px;
+}
+@media (max-width: 1799px) { #la-cosecha { --caben: 6; } }
+@media (max-width: 1599px) { #la-cosecha { --caben: 5; } }
+@media (max-width: 1359px) { #la-cosecha { --caben: 4; } }
+@media (max-width: 1100px) { #la-cosecha { --caben: 3; } }
+@media (max-width: 900px) { #la-cosecha { --caben: 2; } }
+.cosecha-cabeza { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 0 32px; margin-bottom: calc(56px - var(--pie)); }
+.cosecha-cabeza h1 { white-space: nowrap; }
+.filtro, .filtro-opciones { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 clamp(16px, 1.5vw, 28px); }
+#filtro { scroll-margin-top: 100vh; }            /* cafes.html#filtro muestra la pantalla desde arriba, con su titular */
+.filtro { margin-block: -8px; }                /* la zona de toque de 44 px no aleja el estante */
+.abrir-filtro { display: none; }
+@media (scripting: none) { .cosecha-cabeza .filtro, .cosecha-cabeza .abrir-filtro { display: none; } }      /* las opciones las pinta cafes.js */
+.filtro-opciones button { min-height: 44px; min-width: 44px; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .28em; white-space: nowrap; }
 .filtro-opciones [aria-pressed=true] { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
-.estante { flex: 1; margin: 14px calc(var(--borde) * -1) 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto minmax(130px, 1fr) auto; }
-.estante li { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; background: var(--c); }
-.estante li:last-child { box-shadow: inset 0 1px rgb(28 28 28 / .2), inset 0 -1px rgb(28 28 28 / .2); }      /* Miski es casi blanco */
-.cafe { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; min-width: 0; --lado: clamp(10px, 1.1vw, 20px); padding: 16px var(--lado) 18px; text-decoration: none; font-size: clamp(18px, 1.4vw, 20px); line-height: 1.15; }
-.cafe:focus-visible { outline-offset: -6px; }
-.cafe-quien, .cafe-lugar, .cafe-nombre, .cafe-sabe { display: block; }
-.cafe-quien { font-size: 1.1em; }
-.cafe-lugar { margin: 6px 0 18px; }
-/* El empaque llena el alto que sobra, sin pasar del ancho de su etiqueta */
-.cafe-pack { position: relative; container-type: size; display: grid; place-items: center; }
-.cafe-pack .envase { width: min(88cqw, 100cqh * .72); transition: transform .7s var(--gota); }
-.cafe-pack .bolsa { width: min(80cqw, 100cqh * .59); }
-.cafe-nombre { margin-top: 18px; font-weight: 400; font-size: clamp(24px, 1.76vw, 36px); line-height: 1; letter-spacing: -.025em; }
-.cafe-sabe { margin-top: 6px; font-size: clamp(18px, 1.4vw, 20px); }
-/* El precio va al pie, a la misma altura en los siete. Usa también el margen derecho, para caber en un renglón donde se pueda */
+
+.estante-marco { flex: none; position: relative; margin: 0 calc(var(--borde) * -1) calc(var(--pie) * -1); }
+.estante {
+  padding-inline: calc(var(--borde) - var(--margen)); scroll-padding-inline: calc(var(--borde) - var(--margen));
+  display: grid; grid-auto-flow: column; grid-auto-columns: max(var(--pieza), (100% + var(--de-mas)) / var(--caben)); grid-template-rows: auto auto auto;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.estante::-webkit-scrollbar { display: none; }
+/* En el margen derecho, a la altura del precio */
+.mover { position: absolute; right: max(0px, (var(--borde) - 44px) / 2); bottom: calc(var(--pie) - 13px); display: grid; place-items: center; width: 44px; height: 44px; }
+.mover .flecha { width: 15px; height: 20px; transform: rotate(-90deg); transition: transform .5s var(--gota); }
+.mover.al-inicio .flecha { transform: rotate(90deg); }
+.estante li { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; scroll-snap-align: start; }
+.cafe { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; min-width: 0; padding: var(--pie) var(--margen); text-decoration: none; line-height: 1.15; }
+.cafe:focus-visible { outline-offset: -8px; }
+.cafe-pack { align-self: end; margin-block: 24px; }
+.cafe-pack .envase { width: var(--pack); transition: transform .7s var(--gota); }
+.cafe-pie, .cafe-sabe, .cafe .precio { display: block; }
 .cafe-pie { display: flex; flex-direction: column; }
-.cafe .precio { margin: auto calc(4px - var(--lado)) 0 0; padding-top: 12px; }
-.cafe .cifra { font-size: 1.35em; line-height: 1; letter-spacing: .02em; }      /* cuánto cuesta pesa más que cómo viene */
+.cafe-nombre { display: flex; align-items: center; gap: 8px; min-height: 32px; font-weight: 400; font-size: clamp(24px, 1.26vw, 34px); line-height: 1; letter-spacing: -.025em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
+.cafe-quien, .cafe-pie { transition: opacity .35s var(--gota); }
+.asoma :is(.cafe-quien, .cafe-pie) { opacity: 0; }      /* siguen ahí para el lector de pantalla */
+.cafe-sabe { margin: 6px 0 12px; }
+.cafe .precio { margin-top: auto; }              /* a la misma altura en las siete */
 @media (hover: hover) {
-  .cafe:hover .cafe-nombre { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
+  .cafe:hover .cafe-nombre { text-decoration-thickness: 2px; }
   .cafe:hover .envase { transform: translateY(-8px); }
   .filtro-opciones button:hover { text-decoration-color: currentColor; }
 }
-/* Al entrar, cada color cae a su sitio, uno detrás de otro. Una sola vez: al filtrar ya no (.visto lo pone cafes.js) */
+/* Al entrar, cada pieza cae a su sitio, una detrás de otra. Una sola vez: al filtrar ya no (.visto lo pone cafes.js) */
 @media (prefers-reduced-motion: no-preference) {
   .estante:not(.visto) li { animation: cae .8s var(--gota) calc(var(--n) * 50ms) both; }
   .ficha[open] { animation: cae .7s var(--gota); }
 }
 @keyframes cae { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0 0 0); } }
-/* Con las siete en fila, hasta aquí el precio no cabe en un renglón o toca el borde: la cifra baja y el punto sobra */
-@media (min-width: 1021px) and (max-width: 1640px) { .cafe .separa { display: none; } .cafe .cifra { display: block; } }
-/* Ventana baja: se ajustan los márgenes para que el precio se vea sin desplazarse */
-@media (max-height: 800px) and (min-width: 761px) {
-  .estante { margin-top: 6px; grid-template-rows: auto minmax(90px, 1fr) auto; }
-  .cafe { padding-block: 10px 12px; }
-  .cafe-lugar { margin: 4px 0 10px; }
-  .cafe-nombre { margin-top: 10px; }
-  .cafe-sabe { margin-top: 3px; }
-  .cafe .precio { padding-top: 6px; }
+/* El filtro no cabe al lado del titular: baja a su propio renglón */
+@media (min-width: 761px) and (max-width: 1100px) {
+  #la-cosecha { --cabeza: calc(var(--titular-portada) + 56px + 52px); }
+  .cosecha-cabeza { flex-direction: column; }
+  .filtro { margin-top: 8px; }
 }
-/* Sin ancho para siete: la fila se desliza de lado y se detiene en cada café */
-@media (max-width: 1020px) {
-  .cosecha-cabeza { grid-template-columns: minmax(0, 1fr); line-height: 1.3; }
-  .cosecha-cabeza .titular-portada { padding-bottom: 0; }
-  .estante { grid-auto-columns: min(62vw, 270px); grid-template-rows: auto minmax(104px, 1fr) auto; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--tinta-cafe) transparent; }
-  .estante li { scroll-snap-align: start; }
-  .cafe { --lado: 20px; font-size: 18px; }
-  .cafe-sabe { font-size: 18px; }
+/* Ventana baja: el empaque no baja de 160 px. Los textos pasan a su lado, apoyados en la misma línea, y el estante se centra entre el
+   titular y la barra. Las piezas que caben llegan justo al filo (--de-mas): la siguiente no asoma, y lo dice la flecha. */
+@media (min-width: 761px) and (max-height: 869px) {
+  #la-cosecha { --pieza: 404px; --de-mas: calc(var(--borde) - var(--margen)); --caben: 2; }
+  .estante-marco { margin-block: auto; }
+  .estante { grid-template-rows: auto; }
+  .cafe { grid-template: "pack quien" 1fr "pack pie" auto / minmax(160px, 200px) minmax(160px, 184px); justify-content: start; column-gap: 24px; }
+  .cafe-quien { grid-area: quien; align-self: end; margin-bottom: 12px; }
+  .cafe-pack { grid-area: pack; margin-block: 0; }
+  .cafe-pack .envase { width: 100%; }
+  .cafe-pack .bolsa { width: max(160px, 86%); }      /* casi tan alta como una caja: el estante queda cerca del titular */
+  .cafe-pie { grid-area: pie; }
 }
-@media (max-width: 350px) { .estante { grid-auto-columns: 70vw; } }      /* aquí con 62vw el precio no cabe en su renglón */
-/* La barra de desplazamiento es para quien usa ratón; con el dedo no hace falta */
-@media (max-width: 1020px) and (hover: none) { .estante { scrollbar-width: none; } .estante::-webkit-scrollbar { display: none; } }
+@media (min-width: 1240px) and (max-height: 869px) { #la-cosecha { --caben: 3; } }
+@media (min-width: 1700px) and (max-height: 869px) { #la-cosecha { --caben: 4; } }
+/* Celular: un café por vista. El filtro se abre con «Filtrar». Si la ventana es baja, el empaque va en su mínimo y la pantalla crece */
 @media (max-width: 760px) {
-  .filtro { margin-top: 6px; }
-  .filtro p { flex: 1 0 100%; }
-  .filtro-opciones { flex-wrap: nowrap; gap: 0 18px; margin-inline: calc(var(--borde) * -1); padding-inline: var(--borde); overflow-x: auto; scrollbar-width: none; }
-  .filtro-opciones::-webkit-scrollbar { display: none; }
-  .filtro-opciones button:focus-visible { outline-offset: -2px; }      /* la fila se desliza y recorta lo que sobresale */
-  .estante { margin-top: 4px; }
-  .cafe { padding-block: 12px 14px; }
-  .cafe-lugar { margin: 4px 0 12px; }
-  .cafe-nombre { margin-top: 12px; }
-  .cafe-sabe { margin-top: 4px; }
+  #la-cosecha { --margen: var(--borde); --pie: 12px; --minimo: 200px; --pack: clamp(var(--minimo), (var(--alto) - 290px) * .591, 240px); --pieza: 84vw; --caben: 7; }
+  .mover { display: none; }
+  .cafe-pack { margin-block: 14px 16px; }
+  .cosecha-cabeza { flex-wrap: wrap; margin-bottom: 16px; }
+  .abrir-filtro { display: inline-flex; }
+  .filtro { display: none; flex: 1 0 100%; margin-block: 12px 0; }
+  .abierto .filtro { display: block; }
+  .filtro-opciones { gap: 0 24px; }
+  .cafe-pack .caja { width: min(100%, var(--pack) * 1.18); }      /* casi tan alta como una bolsa: el productor queda cerca */
+  .cafe-nombre { font-size: 30px; }
 }
-/* Celular bajo: el mismo contenido, con menos aire */
-@media (max-width: 760px) and (max-height: 700px) {
-  .cosecha-cabeza { row-gap: 2px; margin-top: 0; line-height: 1.2; }
-  .estante { grid-template-rows: auto minmax(70px, 1fr) auto; }
-  .filtro, .estante { margin-top: 0; }
-  .cafe { padding-block: 8px 10px; }
-  .cafe-lugar { margin-bottom: 6px; }
-  .cafe-nombre { margin-top: 6px; }
-  .cafe .precio { padding-top: 6px; }
-}
+@media (max-width: 360px) { #la-cosecha { --minimo: 170px; } }
 
-/* 2. Cómo se pide. El titular va arriba, como en las demás pantallas; abajo, los pasos y las dos salidas, que terminan a la misma altura. */
-#como-se-pide .mitades { align-items: end; }
-.pasos { counter-reset: paso; font-size: clamp(20px, min(1.7vw, 3svh), 28px); line-height: 1.2; }
-.pasos li { counter-increment: paso; display: grid; grid-template-columns: 1.9em minmax(0, 1fr); align-items: baseline; padding: .5em 0 .6em; border-top: 1px solid rgb(28 28 28 / .32); }
-.pasos li:last-child { border-bottom: 1px solid rgb(28 28 28 / .32); }
-.pasos li::before { content: counter(paso); font: 400 var(--rotulo)/1 var(--mono); }
-.salidas li { padding: .8em 0 .5em; border-top: 1px solid rgb(28 28 28 / .32); }
-.salidas li:last-child { border-bottom: 1px solid rgb(28 28 28 / .32); }
-.salidas h3 { font-size: clamp(24px, min(2.2vw, 4svh), 36px); line-height: 1.1; letter-spacing: -.012em; }
-.salidas .enlace { padding-block: 8px; line-height: 1.2; }
+/* 2. Cómo se pide: el titular con sus tres pasos, un renglón de salidas y la caja. */
+.pasos { display: grid; gap: 24px; margin-top: 8px; font-size: clamp(34px, 2.1vw, 40px); line-height: 1.12; letter-spacing: -.012em; }
+.pasos li { text-wrap: balance; }
+.salidas { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5em; }
+.salidas > span { white-space: nowrap; }
+#como-se-pide .foto img { object-position: 50% 80%; }      /* la caja entera, hasta donde se apoya en el mármol */
+@media (max-width: 1500px) { .salidas { font-size: 18px; } }
+@media (max-width: 1360px) { .salidas { flex-direction: column; } .punto-medio { display: none; } }
 @media (max-width: 760px) {
-  #como-se-pide .mitades { grid-template-rows: auto; align-content: space-between; gap: 36px; }
-  .pasos { font-size: 24px; }
+  .pasos { gap: 12px; font-size: 26px; }         /* por debajo del titular, que aquí mide 28 */
+  #como-se-pide .mitades { grid-template-rows: auto minmax(calc(96vw - var(--aire)), 1fr); }      /* con el aire de abajo, que también es suyo, la foto mide 96vw y la caja se ve entera; si no cabe, la pantalla crece */
+  #como-se-pide .foto { margin-bottom: calc(var(--aire) * -1); }      /* sin barra, la foto llega al filo de abajo */
 }
-@media (max-width: 760px) and (max-height: 700px) {
-  #como-se-pide .mitades { gap: 20px; }
-  .pasos { font-size: 20px; }
-  .salidas li { padding: .5em 0 .2em; }
+/* Ventana ancha: crece la foto y no el hueco, hasta donde la caja entra entera (1.18 veces su alto) */
+@media (min-width: 1600px) {
+  #como-se-pide .mitades { --ancho-foto: clamp(47vw, (100svh - var(--cabecera) - var(--barra)) * 1.18, 57vw); grid-template-columns: minmax(0, 1fr) calc(var(--ancho-foto) - var(--borde)); }
+  #como-se-pide .foto img { object-position: 50% 72%; }
 }
 
 /* La ficha de un café: una pantalla entera sobre su color. A la izquierda lo que se lee: la etiqueta, la compra y después el detalle;
    en el medio, el empaque; a la derecha, sus fotos. Si algo no cabe, se desliza, pero la compra se ve desde que se abre. */
-html:has(.capitulo):has(.ficha[open]) { background: var(--color-ficha); }        /* el hueco de la barra de desplazamiento */
-.ficha { width: 100%; height: 100%; background: var(--c); overflow-y: auto; }
-.ficha[open] { display: flex; flex-direction: column; }
-.ficha-barra { position: sticky; z-index: 2; top: 0; flex: none; display: flex; align-items: center; gap: clamp(10px, 3.4vw, 24px); height: var(--cabecera); white-space: nowrap; padding-inline: var(--borde); background: inherit; }
+.ficha[open] { display: flex; flex-direction: column; }      /* el marco, el color y la barra están en base.css, sección 9 */
+.ficha-barra { gap: clamp(10px, 3.4vw, 24px); white-space: nowrap; }
 .ficha-barra .cerrar { margin-left: auto; }
 .ficha-cuerpo {
-  flex: 1; padding: var(--aire) var(--borde) 32px; display: grid; gap: 0 clamp(24px, 3.6vw, 60px);
+  flex: 1; padding: var(--aire) var(--borde); display: grid; gap: 0 clamp(24px, 3.6vw, 60px);
   grid-template: "cabeza pack fotos" auto "pedir pack fotos" auto "detalle pack fotos" 1fr / minmax(0, 1.5fr) minmax(0, .92fr) minmax(0, .8fr);
 }
 .fotos-0 { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 0; }
@@ -119,31 +134,26 @@ html:has(.capitulo):has(.ficha[open]) { background: var(--color-ficha); }       
 .ficha-quien { margin-bottom: 4px; font-size: clamp(24px, 2.2vw, 36px); line-height: 1.1; letter-spacing: -.012em; }
 .ficha-quien a { padding: 11px 13px; margin-inline: -13px; text-underline-offset: .16em; }   /* más zona de toque, sin mover el texto */
 .ficha-quien a:focus-visible { outline-offset: -10px; }      /* rodea el nombre sin meterse bajo la barra ni cruzar el lugar */
-.ficha .titular-portada { margin: .18em 0 .2em; font-size: clamp(44px, min(7vw, 12.4svh), 120px); }
+.ficha .titular-portada { margin: .24em 0 .2em; }
 .ficha-sabe { font-size: clamp(22px, 1.9vw, 32px); line-height: 1.2; }
 .ficha-pack { grid-area: pack; container-type: size; display: grid; place-items: center; font-size: 1.6em; }
 .ficha-pack .envase { width: min(100cqw, 92cqh * .72); }
 .ficha-pack .bolsa { width: min(100cqw, 92cqh * .59); }
 .fotos-0 .envase { width: min(100cqw, 86cqh * .59); }
 .ficha-fotos { grid-area: fotos; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 12px; min-height: 420px; }
-.ficha-detalle { grid-area: detalle; padding-top: clamp(14px, 2.6svh, 28px); }
+.ficha-detalle { grid-area: detalle; padding-top: 28px; }
 .ficha-detalle .texto { max-width: 54ch; }
 .ficha-detalle .texto p + p { margin-top: .55em; }
-.ficha-datos { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px clamp(20px, 2.4vw, 40px); margin-bottom: clamp(14px, 2.4svh, 24px); }
-.ficha-pedir { grid-area: pedir; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-block: 14px; border-block: 1px solid rgb(28 28 28 / .5); }
+.ficha-datos { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px clamp(20px, 2.4vw, 40px); margin-bottom: 24px; }
+.ficha-pedir { grid-area: pedir; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; padding-block: 14px; border-block: 1px solid var(--filete); }
 .ficha-pedir p { line-height: 1.2; }
 .ficha-pedir .mono { display: inline-block; margin-right: 10px; white-space: nowrap; }
 .ficha-pedir .boton { flex: none; }
 .ficha-pedir b { white-space: nowrap; font-size: 1.5em; font-weight: 400; }
 @media (hover: hover) { .ficha-quien a:hover { text-decoration-thickness: 2px; } }
-@media (max-height: 700px) and (min-width: 761px) {
-  .ficha-cuerpo { padding-bottom: 20px; }
-  .ficha-detalle { padding-top: 10px; line-height: 1.3; }
-  .ficha-pedir { margin-top: 10px; padding-block: 8px; }
-}
 /* Pantallas de pie: quién, nombre y sabor; la compra; el empaque; los datos y la historia, y al final las fotos */
 @media (max-width: 760px), (max-width: 1020px) and (orientation: portrait) {
-  .ficha-cuerpo { flex: none; display: flex; flex-direction: column; gap: 22px; padding-bottom: 28px; }
+  .ficha-cuerpo { flex: none; display: flex; flex-direction: column; gap: 28px; padding-bottom: 40px; }
   .ficha-pack { container-type: normal; padding-block: 4px; }
   .ficha-pack .caja { width: min(56vw, 300px); }
   .ficha-pack .bolsa { width: min(50vw, 280px); }
@@ -162,7 +172,7 @@ html:has(.capitulo):has(.ficha[open]) { background: var(--color-ficha); }       
 .pedido h2 { font-size: 38px; line-height: 1.05; letter-spacing: -.02em; }
 .pedido-vacio .boton { margin-top: 18px; }
 .pedido form { display: grid; gap: 18px; }
-.pedido-lista li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 0 14px; align-items: center; padding: 12px 0; border-top: 1px solid rgb(28 28 28 / .25); }
+.pedido-lista li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 0 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--filete); }
 .pedido-lista i { grid-row: 1 / span 4; align-self: stretch; background: var(--c); box-shadow: inset 0 0 0 1px rgb(28 28 28 / .2); }
 .pedido-lista div > span:first-child { display: block; line-height: 1.2; }
 .pedido-lista b { display: block; margin-bottom: 2px; font-weight: 400; font-size: 1.35em; line-height: 1.1; letter-spacing: -.012em; }
