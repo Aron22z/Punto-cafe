@@ -1,7 +1,40 @@
 // El pedido se arma aquí y se envía como mensaje de WhatsApp. La web no cobra ni guarda datos de quien pide.
-// Se carga después de cafes.js, solo en Cafés.
+// Se carga después del JS de la página, en Cafés y en la portada: las dos tienen un estante (.estante) de donde se agrega.
 
-// En las demás páginas «Pedido» es un enlace que trae hasta aquí. En esta no lleva a ningún lado, abre el panel: pasa a ser un botón.
+// El panel. No está escrito en ninguna página: lo pone este archivo.
+document.body.insertAdjacentHTML('beforeend', `
+  <dialog class="pedido" aria-labelledby="t-pedido">
+    <div class="pedido-cabeza">
+      <h2 id="t-pedido">Tu pedido</h2>
+      <button class="cerrar mono" type="button">Cerrar</button>
+    </div>
+    <p class="oculto" id="pedido-dice" aria-live="polite"></p>
+    <div class="pedido-vacio">
+      <p>Todavía no eliges ningún café.</p>
+      <button class="boton" type="button" id="ir-a-cafes">Ver los cafés</button>
+    </div>
+    <form id="form-pedido" novalidate>
+      <ul class="pedido-lista"></ul>
+      <p class="pedido-total"><span>Total</span> <b></b></p>
+      <fieldset>
+        <legend>¿Cómo lo recibes?</legend>
+        <label class="opcion"><input type="radio" name="entrega" value="recojo" checked> Lo recojo en ${PUNTO.locales[0].calle}, ${PUNTO.locales[0].distrito}</label>
+        <label class="opcion"><input type="radio" name="entrega" value="envio"> Envío a domicilio</label>
+      </fieldset>
+      <label class="campo" id="campo-distrito" hidden>Distrito
+        <input type="text" name="distrito" autocomplete="address-level2" required>
+      </label>
+      <p class="nota" id="nota-envio" hidden>El costo del envío te lo confirmamos en el chat.</p>
+      <label class="campo">Tu nombre
+        <input type="text" name="nombre" autocomplete="name" required>
+      </label>
+      <p class="aviso-error" id="falta-pedido" role="alert" hidden></p>
+      <button class="boton ancho" type="submit">Enviar pedido por WhatsApp</button>
+      <button class="enlace" type="button" id="copiar-pedido">Copiar el pedido</button>
+    </form>
+  </dialog>`);
+
+// En las demás páginas «Pedido» es un enlace a cafes.html#pedido. Aquí abre el panel: pasa a ser un botón.
 {
   const enlace = $('.abrir-pedido', cabecera), boton = document.createElement('button');
   boton.type = 'button';
@@ -25,7 +58,7 @@ const pedido = {
     } catch { /* sin almacenamiento, el pedido dura lo que dure la visita */ }
   },
   guardar() {
-    try { localStorage.setItem(CLAVE_PEDIDO,JSON.stringify(this.items)); } catch { /* ídem */ }
+    try { localStorage.setItem(CLAVE_PEDIDO, JSON.stringify(this.items)); } catch { /* ídem */ }
   },
   filas() { return PUNTO.cafes.filter(c => this.items[c.id]).map(c => ({ cafe: c, n: this.items[c.id] })); },
   total() { return this.filas().reduce((suma, f) => suma + f.cafe.precio * f.n, 0); },
@@ -79,7 +112,13 @@ $('.pedido-lista').addEventListener('click', e => {
 });
 
 $('.abrir-pedido').addEventListener('click', abrirPanel);
-$('#ir-a-cafes').addEventListener('click', () => { pedido.panel.close(); $('#la-cosecha').scrollIntoView(); });
+// El foco va a la pantalla del estante: si volviera a «Pedido», Tab seguiría desde la cabecera y regresaría a la primera pantalla
+$('#ir-a-cafes').addEventListener('click', () => {
+  const pantalla = $('.estante').closest('.pantalla');
+  pedido.panel.close();
+  pantalla.scrollIntoView();
+  pantalla.focus({ preventScroll: true });
+});
 
 function pintarEntrega() {
   const envio = pedido.form.entrega.value === 'envio';
@@ -126,7 +165,7 @@ releerPedido();
 addEventListener('storage', e => { if (e.key === CLAVE_PEDIDO || e.key === null) releerPedido(); });
 addEventListener('pageshow', e => { if (e.persisted) releerPedido(); });
 
-/* cafes.html#pedido abre el panel, aunque esté vacío: así llega «Pedido» desde las demás páginas. Al cerrarlo, la dirección vuelve a
+/* cafes.html#pedido abre el panel, aunque esté vacío: así llega «Pedido» desde las páginas que no lo tienen. Al cerrarlo, la dirección vuelve a
    ser la de la página, para que al recargar no se abra otra vez. */
 const PANEL = '#pedido';
 addEventListener('DOMContentLoaded', () => { if (location.hash === PANEL) abrirPanel(); });

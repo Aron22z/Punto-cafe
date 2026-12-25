@@ -69,37 +69,6 @@
   <article class="ficha-cuerpo"></article>
 </dialog>
 
-<dialog class="pedido" aria-labelledby="t-pedido">
-  <div class="pedido-cabeza">
-    <h2 id="t-pedido">Tu pedido</h2>
-    <button class="cerrar mono" type="button">Cerrar</button>
-  </div>
-  <p class="oculto" id="pedido-dice" aria-live="polite"></p>
-  <div class="pedido-vacio">
-    <p>Todavía no eliges ningún café.</p>
-    <button class="boton" type="button" id="ir-a-cafes">Ver los cafés</button>
-  </div>
-  <form id="form-pedido" novalidate>
-    <ul class="pedido-lista"></ul>
-    <p class="pedido-total"><span>Total</span> <b></b></p>
-    <fieldset>
-      <legend>¿Cómo lo recibes?</legend>
-      <label class="opcion"><input type="radio" name="entrega" value="recojo" checked> Lo recojo en Calle Piura 1251, Miraflores</label>
-      <label class="opcion"><input type="radio" name="entrega" value="envio"> Envío a domicilio</label>
-    </fieldset>
-    <label class="campo" id="campo-distrito" hidden>Distrito
-      <input type="text" name="distrito" autocomplete="address-level2" required>
-    </label>
-    <p class="nota" id="nota-envio" hidden>El costo del envío te lo confirmamos en el chat.</p>
-    <label class="campo">Tu nombre
-      <input type="text" name="nombre" autocomplete="name" required>
-    </label>
-    <p class="aviso-error" id="falta-pedido" role="alert" hidden></p>
-    <button class="boton ancho" type="submit">Enviar pedido por WhatsApp</button>
-    <button class="enlace" type="button" id="copiar-pedido">Copiar el pedido</button>
-  </form>
-</dialog>
-
 <script src="config.js"></script>
 <script src="comun.js"></script>
 <script src="cafes.js"></script>

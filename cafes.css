@@ -1,26 +1,6 @@
-/* 1. El estante: siete piezas en fila, y nada más. Cada una lleva cuatro textos y su empaque: productor, nombre, a qué sabe y gramos con
-   precio. Lo demás está en la ficha.
-   - Entre dos empaques hay 60 px: 30 de margen interior por lado. Así, en modo «etiqueta», los colores se tocan sin tocar el texto.
-   - Un empaque mide 160 px de ancho o más (--pack). Con 1800 px o más caben las siete; con menos entran las que caben enteras (--caben), y
-     la fila se desliza de lado y se detiene en cada café. De la que sigue asoma solo el filo del empaque: sus textos esperan a que
-     llegue (.asoma, de cafes.js). Una flecha en el margen (.mover) avanza la fila; en el celular basta el dedo.
-   - Los tres tramos (quién, el empaque, el nombre con lo suyo) se alinean entre todas, y los empaques se apoyan en la misma línea. */
-#la-cosecha {
-  --margen: 30px;                                /* margen interior de cada pieza, a los lados */
-  --pie: 24px;                                   /* y arriba y abajo */
-  --cabeza: calc(var(--titular-portada) + 56px); /* el titular y lo que lo separa del estante */
-  --textos: 218px;                               /* los textos de una pieza, con sus distancias */
-  --pack-alto: calc(var(--alto) - var(--cabeza) - var(--textos));
-  --pack: min(100%, max(160px, var(--pack-alto) * .591));      /* .591: el ancho de una bolsa entre su alto */
-  --pieza: 244px;                                /* lo mínimo que mide una pieza */
-  --caben: 7;
-  --de-mas: 0px;
-}
-@media (max-width: 1799px) { #la-cosecha { --caben: 6; } }
-@media (max-width: 1599px) { #la-cosecha { --caben: 5; } }
-@media (max-width: 1359px) { #la-cosecha { --caben: 4; } }
-@media (max-width: 1100px) { #la-cosecha { --caben: 3; } }
-@media (max-width: 900px) { #la-cosecha { --caben: 2; } }
+/* 1. La cosecha: el titular con su filtro, y el estante con las siete piezas. Con 1800 px o más se ven todas. Las piezas y la fila están
+   en base.css, sección 8: la portada usa las mismas. */
+#la-cosecha { --cabeza: calc(var(--titular-portada) + 56px); }      /* el titular y lo que lo separa del estante */
 .cosecha-cabeza { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 0 32px; margin-bottom: calc(56px - var(--pie)); }
 .cosecha-cabeza h1 { white-space: nowrap; }
 .filtro, .filtro-opciones { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 clamp(16px, 1.5vw, 28px); }
@@ -30,35 +10,7 @@
 @media (scripting: none) { .cosecha-cabeza .filtro, .cosecha-cabeza .abrir-filtro { display: none; } }      /* las opciones las pinta cafes.js */
 .filtro-opciones button { min-height: 44px; min-width: 44px; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .28em; white-space: nowrap; }
 .filtro-opciones [aria-pressed=true] { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
-
-.estante-marco { flex: none; position: relative; margin: 0 calc(var(--borde) * -1) calc(var(--pie) * -1); }
-.estante {
-  padding-inline: calc(var(--borde) - var(--margen)); scroll-padding-inline: calc(var(--borde) - var(--margen));
-  display: grid; grid-auto-flow: column; grid-auto-columns: max(var(--pieza), (100% + var(--de-mas)) / var(--caben)); grid-template-rows: auto auto auto;
-  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
-}
-.estante::-webkit-scrollbar { display: none; }
-/* En el margen derecho, a la altura del precio */
-.mover { position: absolute; right: max(0px, (var(--borde) - 44px) / 2); bottom: calc(var(--pie) - 13px); display: grid; place-items: center; width: 44px; height: 44px; }
-.mover .flecha { width: 15px; height: 20px; transform: rotate(-90deg); transition: transform .5s var(--gota); }
-.mover.al-inicio .flecha { transform: rotate(90deg); }
-.estante li { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; scroll-snap-align: start; }
-.cafe { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; min-width: 0; padding: var(--pie) var(--margen); text-decoration: none; line-height: 1.15; }
-.cafe:focus-visible { outline-offset: -8px; }
-.cafe-pack { align-self: end; margin-block: 24px; }
-.cafe-pack .envase { width: var(--pack); transition: transform .7s var(--gota); }
-.cafe-pie, .cafe-sabe, .cafe .precio { display: block; }
-.cafe-pie { display: flex; flex-direction: column; }
-.cafe-nombre { display: flex; align-items: center; gap: 8px; min-height: 32px; font-weight: 400; font-size: clamp(24px, 1.26vw, 34px); line-height: 1; letter-spacing: -.025em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
-.cafe-quien, .cafe-pie { transition: opacity .35s var(--gota); }
-.asoma :is(.cafe-quien, .cafe-pie) { opacity: 0; }      /* siguen ahí para el lector de pantalla */
-.cafe-sabe { margin: 6px 0 12px; }
-.cafe .precio { margin-top: auto; }              /* a la misma altura en las siete */
-@media (hover: hover) {
-  .cafe:hover .cafe-nombre { text-decoration-thickness: 2px; }
-  .cafe:hover .envase { transform: translateY(-8px); }
-  .filtro-opciones button:hover { text-decoration-color: currentColor; }
-}
+@media (hover: hover) { .filtro-opciones button:hover { text-decoration-color: currentColor; } }
 /* Al entrar, cada pieza cae a su sitio, una detrás de otra. Una sola vez: al filtrar ya no (.visto lo pone cafes.js) */
 @media (prefers-reduced-motion: no-preference) {
   .estante:not(.visto) li { animation: cae .8s var(--gota) calc(var(--n) * 50ms) both; }
@@ -71,35 +23,15 @@
   .cosecha-cabeza { flex-direction: column; }
   .filtro { margin-top: 8px; }
 }
-/* Ventana baja: el empaque no baja de 160 px. Los textos pasan a su lado, apoyados en la misma línea, y el estante se centra entre el
-   titular y la barra. Las piezas que caben llegan justo al filo (--de-mas): la siguiente no asoma, y lo dice la flecha. */
-@media (min-width: 761px) and (max-height: 869px) {
-  #la-cosecha { --pieza: 404px; --de-mas: calc(var(--borde) - var(--margen)); --caben: 2; }
-  .estante-marco { margin-block: auto; }
-  .estante { grid-template-rows: auto; }
-  .cafe { grid-template: "pack quien" 1fr "pack pie" auto / minmax(160px, 200px) minmax(160px, 184px); justify-content: start; column-gap: 24px; }
-  .cafe-quien { grid-area: quien; align-self: end; margin-bottom: 12px; }
-  .cafe-pack { grid-area: pack; margin-block: 0; }
-  .cafe-pack .envase { width: 100%; }
-  .cafe-pack .bolsa { width: max(160px, 86%); }      /* casi tan alta como una caja: el estante queda cerca del titular */
-  .cafe-pie { grid-area: pie; }
-}
-@media (min-width: 1240px) and (max-height: 869px) { #la-cosecha { --caben: 3; } }
-@media (min-width: 1700px) and (max-height: 869px) { #la-cosecha { --caben: 4; } }
-/* Celular: un café por vista. El filtro se abre con «Filtrar». Si la ventana es baja, el empaque va en su mínimo y la pantalla crece */
+/* Celular: el filtro se abre con «Filtrar» */
 @media (max-width: 760px) {
-  #la-cosecha { --margen: var(--borde); --pie: 12px; --minimo: 200px; --pack: clamp(var(--minimo), (var(--alto) - 290px) * .591, 240px); --pieza: 84vw; --caben: 7; }
-  .mover { display: none; }
-  .cafe-pack { margin-block: 14px 16px; }
+  #la-cosecha { --pack-alto: calc(var(--alto) - 290px); }
   .cosecha-cabeza { flex-wrap: wrap; margin-bottom: 16px; }
   .abrir-filtro { display: inline-flex; }
   .filtro { display: none; flex: 1 0 100%; margin-block: 12px 0; }
   .abierto .filtro { display: block; }
   .filtro-opciones { gap: 0 24px; }
-  .cafe-pack .caja { width: min(100%, var(--pack) * 1.18); }      /* casi tan alta como una bolsa: el productor queda cerca */
-  .cafe-nombre { font-size: 30px; }
 }
-@media (max-width: 360px) { #la-cosecha { --minimo: 170px; } }
 
 /* 2. Cómo se pide: el titular con sus tres pasos, un renglón de salidas y la caja. */
 .pasos { display: grid; gap: 24px; margin-top: 8px; font-size: clamp(34px, 2.1vw, 40px); line-height: 1.12; letter-spacing: -.012em; }
@@ -165,33 +97,3 @@
   .ficha-pedir { margin-top: 0; }
   .ficha-pedir .boton { padding-inline: 20px; }
 }
-
-/* El pedido. Lo que falta se marca con línea gruesa y un aviso en tinta: la paleta no tiene rojo (marca/WEB.md, sección 6). */
-.pedido { width: min(480px, 100vw); height: 100dvh; margin: 0 0 0 auto; padding: 14px clamp(20px, 5vw, 32px) max(28px, env(safe-area-inset-bottom)); background: var(--papel); overflow-y: auto; }
-.pedido-cabeza { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-.pedido h2 { font-size: 38px; line-height: 1.05; letter-spacing: -.02em; }
-.pedido-vacio .boton { margin-top: 18px; }
-.pedido form { display: grid; gap: 18px; }
-.pedido-lista li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 0 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--filete); }
-.pedido-lista i { grid-row: 1 / span 4; align-self: stretch; background: var(--c); box-shadow: inset 0 0 0 1px rgb(28 28 28 / .2); }
-.pedido-lista div > span:first-child { display: block; line-height: 1.2; }
-.pedido-lista b { display: block; margin-bottom: 2px; font-weight: 400; font-size: 1.35em; line-height: 1.1; letter-spacing: -.012em; }
-.pedido-lista small { display: block; }
-.pedido-suma, .pedido-tope { grid-column: 2 / -1; margin-top: 6px; }
-.pedido-tope { line-height: 1.25; }
-.pedido-tope a { padding-block: 11px; }
-.cantidad { display: flex; align-items: center; }
-.cantidad button { width: 44px; height: 44px; font-size: 24px; line-height: 1; box-shadow: inset 0 0 0 1px rgb(28 28 28 / .4); }
-[data-cambio][aria-disabled=true] { opacity: .4; cursor: default; }
-.cantidad span { width: 36px; text-align: center; }
-/* Celular: la cifra baja a su propio renglón y el punto sobra */
-@media (max-width: 420px) { .pedido-lista .separa { display: none; } .pedido-lista .cifra { display: block; } }
-@media (max-width: 359px) { .cantidad { grid-column: 2; margin-top: 8px; } }
-.pedido-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; border-top: 1px solid var(--tinta); }
-.pedido-total b { font-weight: 400; font-size: 1.5em; }
-.opcion { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
-.opcion input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--tinta); }
-.campo { display: grid; gap: 6px; }
-.campo input { min-height: 48px; padding: 6px 12px; background: var(--papel); border: 1px solid rgb(28 28 28 / .6); border-radius: 0; }
-.campo input[aria-invalid=true] { border: 3px solid var(--tinta); }
-#copiar-pedido { justify-self: center; }

@@ -13,6 +13,10 @@
 //               solo en modo «etiqueta» (base.css, sección 8) · colorDe(cafe) «var(--aya)»
 //   Fotos       foto({ archivo, menor, foco, alt, pie }, { carga, ocupa }) HTML, la <figure class="foto">; sin pie, no lo pinta · tamanos(foto, ocupa) los
 //               atributos src, srcset y medidas · medida(archivo) [ancho, alto] · empaque(cafe, archivo, alt) HTML, el empaque recortado
+//   Estante     piezaCafe(cafe, n, { pagina, atributos, accion }) HTML, el <li> de un café · prepararEstante() mueve la fila; devuelve
+//               { situarFlecha, traer }
+//   Video       prepararTomas(pantalla) pone los videos de sus .toma y el botón que los pausa
+//   Pie         htmlPie() HTML, los enlaces y la nota de propuesta. En un capítulo ya va en el cierre
 //   Pedido      contarPedido() unidades guardadas · pintarCuentaPedido(n) pone el número en la cabecera
 //   La barra    estadoBarra(fecha) { abierta, texto } · pintarEstadoBarra() escribe en cada .estado-barra. Ya corre sola al cargar y
 //               cada minuto: a la página le basta con poner el elemento
@@ -35,7 +39,7 @@ const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
   document.documentElement.dataset.color = modos.includes(modo) ? modo : 'papel';
 }
 
-const soles = n => (n || n === 0 ?`S/ ${n.toLocaleString('en-US')}` : '');
+const soles = n => (n || n === 0 ? `S/ ${n.toLocaleString('en-US')}` : '');
 const metros = n => (n ? `${n.toLocaleString('en-US')}&nbsp;<span class="u">msnm</span>` : '');
 const lugarYAltura = c => [c.lugar, metros(c.altura)].filter(Boolean).join(' · ');
 const buscarCafe = id => PUNTO.cafes.find(c => c.id === id);
@@ -75,6 +79,14 @@ const FLECHA = '<svg class="flecha" viewBox="0 0 12 16" aria-hidden="true"><path
 // El empaque recortado de su foto, para que se vea con su color verdadero sobre el del café. El recorte está en base.css (.envase);
 // el de Mamaruntu es distinto, y por eso cada empaque dice de qué café es.
 const empaque = (c, archivo = c.pack, alt = '') => `<span class="envase ${c.envase.toLowerCase()}" data-pack="${c.id}"><img ${tamanos({ archivo })} alt="${alt}"></span>`;
+// La pieza de un café en el estante: primero quién, después el empaque, el nombre, a qué sabe y, al pie, los gramos con el precio. Toda
+// ella es un enlace a su ficha, que vive en Cafés: desde otra página, "pagina" dice en qué archivo. "accion" va debajo, fuera del enlace.
+const piezaCafe = (c, n, { pagina = '', atributos = '', accion = '' } = {}) => `
+  <li class="de-color" style="--c:${colorDe(c)};--n:${n}"><a class="cafe" href="${pagina}#cafe-${c.id}" data-cafe="${c.id}"${atributos}>
+    <span class="cafe-quien">${c.quien}</span>
+    <span class="cafe-pack con-sombra">${empaque(c)}</span>
+    <span class="cafe-pie"><b class="cafe-nombre">${gotaColor(c)}${c.nombre}</b> <span class="cafe-sabe">${c.sabe}</span> <span class="precio">${gramosYPrecio(c)}</span></span>
+  </a>${accion}</li>`;
 const enlaceWhatsapp = texto => `https://wa.me/${PUNTO.whatsapp}?text=${encodeURIComponent(texto)}`;
 const externo = 'target="_blank" rel="noopener"';
 
@@ -82,7 +94,7 @@ const capitulo = PUNTO.capitulos[Number(document.body.dataset.capitulo)];
 const aqui = c => (c === capitulo ? ' aria-current="page"' : '');
 const LOGO = `${FOTOS}2024/04/punto-logo@4x.png`;
 
-/* Cabecera, índice y el recorte de la gota. La portada no lleva índice, ni arriba ni en su ventana: sus seis puertas ya lo son. */
+/* Cabecera, índice y el recorte de la gota */
 const [portada, ...capitulos] = PUNTO.capitulos;
 const siguienteCapitulo = capitulos[(capitulos.indexOf(capitulo) + 1) % capitulos.length];      // el último lleva al primero, no a la portada
 const logo = `<a class="logo" href="${portada.archivo}" aria-label="Punto, ir a la portada"><img src="${LOGO}" width="414" height="139" alt="punto"></a>`;
@@ -90,27 +102,24 @@ document.body.insertAdjacentHTML('afterbegin', `
   <a class="saltar" href="#contenido">Ir al contenido</a>
   <header class="cabecera">
     ${logo}
-    ${capitulo === portada ? '' : `<nav class="indice" aria-label="Índice">${capitulos.map(c => `<a href="${c.archivo}"${aqui(c)}><span>${c.nombre}</span></a>`).join('')}</nav>
-    <button class="abrir-indice" type="button" aria-haspopup="dialog">Índice</button>`}
+    <nav class="indice" aria-label="Índice">${capitulos.map(c => `<a href="${c.archivo}"${aqui(c)}><span>${c.nombre}</span></a>`).join('')}</nav>
+    <button class="abrir-indice" type="button" aria-haspopup="dialog">Índice</button>
     <a class="abrir-pedido" href="${PUNTO.capitulos.find(c => c.nombre === 'Cafés').archivo}#pedido">Pedido <span class="cuenta" hidden>0</span></a>
   </header>`);
-if (capitulo !== portada) {
-  document.body.insertAdjacentHTML('beforeend', `
+document.body.insertAdjacentHTML('beforeend', `
   <dialog class="ventana-indice" aria-label="Índice">
     <div class="ventana-indice-cabeza">${logo}<button class="cerrar mono" type="button">Cerrar</button></div>
     <nav aria-label="Capítulos" class="medio">
-      <a class="mono enlace portada-enlace" href="${portada.archivo}">${portada.numero} ${portada.nombre}</a>
+      <a class="mono enlace portada-enlace" href="${portada.archivo}"${aqui(portada)}>${portada.numero} ${portada.nombre}</a>
       <ol>${capitulos.map(c => `<li><a href="${c.archivo}"${aqui(c)}><span class="mono">${c.numero}</span><b>${c.nombre}</b><i>${c.frase}</i></a></li>`).join('')}</ol>
     </nav>
-  </dialog>`);
-  $('.abrir-indice').addEventListener('click', () => $('.ventana-indice').showModal());
-}
-document.body.insertAdjacentHTML('beforeend', `
+  </dialog>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="recorte-gota" clipPathUnits="objectBoundingBox"><path d="${FORMA_GOTA}"/></clipPath></svg>`);
 const cabecera = $('.cabecera');
+$('.abrir-indice').addEventListener('click', () => $('.ventana-indice').showModal());
 
-/* «Pedido», en la cabecera de todas las páginas. El pedido lo arma pedido.js, en Cafés; aquí solo se cuenta lo guardado, con sus mismas
-   reglas: cafés que se venden y hasta 20 de cada uno. En la portada se muestra solo si ya hay algo. */
+/* «Pedido», en la cabecera de todas las páginas. El pedido lo arma pedido.js, en Cafés y en la portada; aquí solo se cuenta lo guardado,
+   con sus mismas reglas: cafés que se venden y hasta 20 de cada uno. */
 const CLAVE_PEDIDO = 'punto-pedido';
 function contarPedido() {
   try {
@@ -124,7 +133,6 @@ function pintarCuentaPedido(n = contarPedido()) {
     $('.cuenta', boton).textContent = n;
     $('.cuenta', boton).hidden = n === 0;
     boton.setAttribute('aria-label', `Pedido: ${n} ${n === 1 ? 'café' : 'cafés'}`);
-    boton.hidden = capitulo === portada && n === 0;
   });
 }
 pintarCuentaPedido();
@@ -140,15 +148,9 @@ document.addEventListener('click', e => {
   if (fuera || e.target.closest('.cerrar')) ventana.close();
 });
 
-/* El cierre de cada capítulo, siempre en su propia pantalla: la puerta al siguiente, sobre su foto, y el pie. El pie va dentro de una
-   pantalla: ahí un <footer> no cuenta como pie de página para los lectores de pantalla, y por eso es una <section> con nombre.
-   La foto es "puerta", en config.js, o si no la tiene, "foto". Llena la ventana: si tiene "grande", el navegador puede elegirla. */
-function htmlCierre({ archivo, nombre, frase, foto, puerta: f = foto }) {
-  const juego = [f.menor, f.archivo, f.grande].filter(Boolean).map(a => `${FOTOS + a} ${medida(a)[0]}w`).join(', ');
-  const [ancho, alto] = medida(f.archivo);
-  return `
-  <section class="pantalla cierre" id="lo-que-sigue" data-tono="oscuro" aria-label="Siguiente capítulo">
-    <a class="puerta" href="${archivo}"><img src="${FOTOS + f.archivo}" srcset="${juego}" sizes="(max-width: 760px) 60vw, 100vw" width="${ancho}" height="${alto}" loading="lazy" alt="" style="--foco:${f.foco[0]}% ${f.foco[1]}%;--acerca:${f.acerca || 1}"><b>${nombre}</b> <span><i>${frase}</i>${FLECHA}</span></a>
+/* El pie de la página, en su última pantalla: el cierre de un capítulo o el índice de la portada. Va dentro de una pantalla: ahí un
+   <footer> no cuenta como pie de página para los lectores de pantalla, y por eso es una <section> con nombre. */
+const htmlPie = () => `
     <section class="pie" aria-label="Pie de página">
       <ul>
         <li><a href="${PUNTO.instagram}" ${externo}>Instagram</a></li>
@@ -158,7 +160,20 @@ function htmlCierre({ archivo, nombre, frase, foto, puerta: f = foto }) {
         <li><a href="${PUNTO.privacidad}" ${externo}>Privacidad</a></li>
       </ul>
       <p class="pie-nota">Propuesta de Folio. No es la web oficial de Punto Café.</p>
-    </section>
+    </section>`;
+
+/* El cierre de cada capítulo, siempre en su propia pantalla: la puerta al siguiente, sobre su foto, y el pie.
+   La foto es "puerta", en config.js, o si no la tiene, "foto". Llena la ventana: si tiene "grande", el navegador puede elegirla. Con
+   "dePie" lleva otra para la ventana más alta que ancha, con su propio foco: una foto apaisada ahí se quedaría en una franja. */
+function htmlCierre({ archivo, nombre, frase, foto, puerta: f = foto }) {
+  const juego = f => [f.menor, f.archivo, f.grande].filter(Boolean).map(a => `${FOTOS + a} ${medida(a)[0]}w`).join(', ');
+  const foco = f => `${f.foco[0]}% ${f.foco[1]}%`, ocupa = 'sizes="(max-width: 760px) 60vw, 100vw"', { dePie } = f;
+  const [ancho, alto] = medida(f.archivo);
+  // --acerca se usa solo con la ventana de pie: es la de la foto que se ve ahí
+  const img = `<img src="${FOTOS + f.archivo}" srcset="${juego(f)}" ${ocupa} width="${ancho}" height="${alto}" loading="lazy" alt="" style="--foco:${foco(f)};${dePie ? `--foco-de-pie:${foco(dePie)};` : ''}--acerca:${(dePie || f).acerca || 1}">`;
+  return `
+  <section class="pantalla cierre" id="lo-que-sigue" data-tono="oscuro" aria-label="Siguiente capítulo">
+    <a class="puerta" href="${archivo}">${dePie ? `<picture><source media="(orientation: portrait)" srcset="${juego(dePie)}" ${ocupa}>${img}</picture>` : img}<b>${nombre}</b> <span><i>${frase}</i>${FLECHA}</span></a>${htmlPie()}
   </section>`;
 }
 
@@ -197,41 +212,33 @@ function repartir() {
 
 /* El paso entre pantallas. Lo hace el navegador con scroll-snap; aquí van «Siguiente», los puntos, el teclado y una ayuda para la
    rueda (acompanar). Cómo funciona todo junto está al inicio de base.css.
-   La portada no lleva cierre. Si es una sola pantalla no hay entre qué pasar; si en el celular se reparte en dos, sí. */
+   La portada no lleva cierre: su última pantalla ya es el índice de los seis capítulos. */
 function prepararPantallas() {
-  let pantallas = $$('.pantalla'), ultima = pantallas.length - 1;
-  if (ultima < 0) return;
   const conAjuste = matchMedia('(min-height: 560px)');
   const dos = n => String(n).padStart(2, '0');
-  let actual = 0, pendiente = false, avance = null, cierre = null;
+  let pantallas, ultima, actual = 0, pendiente = false;
 
-  if (capitulo !== portada || ultima > 0 || $('[data-aparte]')) {
-    if (capitulo !== portada) {
-      $('main').insertAdjacentHTML('beforeend', htmlCierre(siguienteCapitulo));
-      cierre = $('.cierre');
-    }
-    anotarApartes();
-    // Antes de <main>: así Tab llega a «Siguiente» al salir de la cabecera. Al final no se alcanzaría: en el cierre está escondido
-    $('main').insertAdjacentHTML('beforebegin', `
-      <nav class="avance" aria-label="Pantallas de este capítulo">
-        <a class="siguiente" href="#">Siguiente ${FLECHA}</a>
-        <div class="contador"></div>
-      </nav>`);
-    avance = $('.avance');
-    montar();
-  }
+  if (capitulo !== portada) $('main').insertAdjacentHTML('beforeend', htmlCierre(siguienteCapitulo));
+  anotarApartes();
+  // Antes de <main>: así Tab llega a «Siguiente» al salir de la cabecera. Al final no se alcanzaría: en la última está escondido
+  $('main').insertAdjacentHTML('beforebegin', `
+    <nav class="avance" aria-label="Pantallas de ${capitulo === portada ? 'la portada' : 'este capítulo'}">
+      <a class="siguiente" href="#">Siguiente ${FLECHA}</a>
+      <div class="contador"></div>
+    </nav>`);
+  const avance = $('.avance');
+  montar();
   function montar() {
     repartir();
     pantallas = $$('.pantalla');
     ultima = pantallas.length - 1;
     pantallas.forEach(p => { p.tabIndex = -1; });
-    avance.hidden = ultima === 0;
     $('.contador', avance).innerHTML = `
       <p class="oculto">Pantalla <span class="numero"></span> / ${dos(pantallas.length)}</p>
       <div class="puntos">${pantallas.map((p, i) => `<a href="#${p.id}" aria-label="Pantalla ${i + 1} de ${pantallas.length}"></a>`).join('')}</div>`;
     // Donde no hay barra, la flecha de la primera pantalla (base.css la muestra solo ahí)
     $('.hay-mas')?.remove();
-    if (ultima > 0) pantallas[0].insertAdjacentHTML('beforeend', `<a class="hay-mas" href="#${pantallas[1].id}" aria-label="Pantalla siguiente">${FLECHA}</a>`);
+    pantallas[0].insertAdjacentHTML('beforeend', `<a class="hay-mas" href="#${pantallas[1].id}" aria-label="Pantalla siguiente">${FLECHA}</a>`);
   }
 
   // Las pantallas con entrada (base.css, sección 8) esperan a que se llegue a ellas y a que su foto haya cargado
@@ -240,7 +247,7 @@ function prepararPantallas() {
   async function entrar(p) {
     if (!p.classList.contains('espera') || entrando.has(p)) return;
     entrando.add(p);
-    const cargadas = Promise.all($$('.foto img', p).map(img => img.decode().catch(() => {})));
+    const cargadas = Promise.all($$('.foto img, .ventana img', p).map(img => img.decode().catch(() => {})));
     await Promise.race([cargadas, new Promise(listo => setTimeout(listo, 2500))]);
     p.classList.remove('espera');
   }
@@ -355,7 +362,6 @@ function prepararPantallas() {
   function actualizar() {
     pendiente = false;
     vestir(cabecera, cabecera.offsetHeight / 2, true);
-    if (!avance) return;
     // En una ventana baja la primera pantalla pasa del borde: ahí la flecha quedaría cortada, y sobra
     const flecha = $('.hay-mas');
     if (flecha) flecha.hidden = pantallas[0].offsetHeight > innerHeight + 4;
@@ -364,12 +370,12 @@ function prepararPantallas() {
     if (destino === null || destino === actual) entrar(pantallas[actual]);       // no las que solo se cruzan de camino a otra
     $('.numero', avance).textContent = dos(actual + 1);
     $$('.puntos a', avance).forEach((a, i) => { if (i === actual) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-    // En el cierre la puerta ya es el siguiente: «Siguiente» se esconde y los puntos suben sobre el pie
-    const enCierre = pantallas[actual] === cierre, boton = $('.siguiente', avance);
-    if (enCierre) avance.style.setProperty('--alto-pie', `${$('.pie', cierre).offsetHeight}px`);
-    avance.classList.toggle('en-cierre', enCierre);
-    if (enCierre && document.activeElement === boton) cierre.focus({ preventScroll: true });
-    boton.hidden = enCierre;
+    // En la pantalla del pie ya no hay otra después: «Siguiente» se esconde y los puntos suben sobre él
+    const pie = $('.pie', pantallas[actual]), boton = $('.siguiente', avance);
+    if (pie) avance.style.setProperty('--alto-pie', `${pie.offsetHeight}px`);
+    avance.classList.toggle('en-cierre', !!pie);
+    if (pie && document.activeElement === boton) pantallas[actual].focus({ preventScroll: true });
+    boton.hidden = !!pie;
     boton.href = `#${pantallas[Math.min(actual + 1, ultima)].id}`;
   }
   const pedirCuadro = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(actualizar); } };
@@ -377,7 +383,6 @@ function prepararPantallas() {
   addEventListener('resize', pedirCuadro);
   addEventListener('load', pedirCuadro);
   actualizar();
-  if (!avance) return;
   partida = actual;                          // al recargar, el navegador vuelve a donde se estaba
   reposo = scrollY;
 
@@ -497,6 +502,115 @@ function prepararPantallas() {
   };
   Object.assign(window, { enDoce, estadoBarra, pintarEstadoBarra });
   setInterval(pintarEstadoBarra, 60000);
+}
+
+/* El estante: .estante-marco con la fila (.estante) y su flecha (.mover). La página pinta antes las piezas, con piezaCafe(). */
+function prepararEstante() {
+  const fila = $('.estante'), mover = $('.mover');
+  const margen = () => parseFloat(getComputedStyle(fila).paddingLeft);
+
+  // De la pieza que asoma por el borde se ve solo su empaque: sus textos aparecen cuando la pieza entra (.asoma, en base.css)
+  const vista = new IntersectionObserver(piezas => piezas.forEach(({ target, intersectionRatio }) =>
+    target.classList.toggle('asoma', intersectionRatio < .8)), { root: fila, threshold: .8 });
+  $$('li', fila).forEach(li => vista.observe(li));
+
+  // La flecha trae las que faltan, desde la primera que no se ve entera; al llegar al final, vuelve al inicio
+  mover.innerHTML = FLECHA;
+  const alFinal = () => fila.scrollLeft + fila.clientWidth >= fila.scrollWidth - 2;
+  function situarFlecha() {
+    const final = alFinal();
+    mover.hidden = fila.scrollWidth <= fila.clientWidth + 2;
+    mover.classList.toggle('al-inicio', final);
+    mover.setAttribute('aria-label', final ? 'Volver al primer café' : 'Ver más cafés');
+  }
+  mover.addEventListener('click', () => {
+    const f = fila.getBoundingClientRect();
+    const siguiente = $$('li:not([hidden])', fila).find(li => li.getBoundingClientRect().right > f.right + 2);
+    const left = alFinal() || !siguiente ? 0 : fila.scrollLeft + siguiente.getBoundingClientRect().left - f.left - margen();
+    fila.scrollTo({ left, behavior: sinMovimiento.matches ? 'instant' : 'smooth' });
+  });
+  fila.addEventListener('scroll', situarFlecha, { passive: true });
+  new ResizeObserver(situarFlecha).observe(fila);
+
+  // Donde la fila se desliza de lado, Tab puede dejar una pieza cortada por el borde: la fila la trae entera. Solo se mueve la fila, no
+  // la pantalla.
+  function traer(dentro) {
+    const r = dentro.closest('li').getBoundingClientRect(), f = fila.getBoundingClientRect();
+    if (r.left < f.left || r.right > f.right) fila.scrollTo({ left: fila.scrollLeft + r.left - f.left - margen(), behavior: 'instant' });
+  }
+  fila.addEventListener('focusin', e => {
+    if (e.target.matches(':focus-visible')) requestAnimationFrame(() => traer(e.target));      // después del ajuste que hace el navegador
+  });
+  return { situarFlecha, traer };
+}
+
+/* Los videos de una pantalla. Cada uno es una .toma con su foto fija, que es su primer cuadro:
+     <div class="toma" data-video="folio/fachada-900x900.mp4" data-video-menor="folio/fachada-600x600.mp4"><img …></div>
+   El <video> y el botón que los pausa a todos se crean aquí: quien pide menos movimiento o ahorra datos se queda con las fotos, sin pedir
+   ningún video y sin botón. Corren solo mientras su pantalla se ve y la pestaña está delante. La pausa se recuerda en la pestaña. */
+function prepararTomas(pantalla) {
+  if (sinMovimiento.matches || navigator.connection?.saveData) return;
+  const CLAVE = 'punto-video';
+  let enPausa = false, aLaVista = false, bloqueado = false;
+  try { enPausa = sessionStorage.getItem(CLAVE) === 'pausa'; } catch { /* sin almacenamiento, vale solo para esta página */ }
+
+  let videos = $$('.toma[data-video]', pantalla).map(toma => {
+    const video = document.createElement('video');
+    // Sin sonido, y dicho antes de darle el archivo: es lo que el navegador exige para que corra solo
+    Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'auto', disablePictureInPicture: true, tabIndex: -1 });
+    video.setAttribute('aria-hidden', 'true');      // lo que se ve ya lo dice el alt de la foto
+    video.dataset.src = FOTOS + (celular.matches ? toma.dataset.videoMenor : toma.dataset.video);
+    // Se ve cuando ya bajó lo suficiente para correr sin cortes; hasta entonces queda la foto. Se pide que corra desde antes porque hay
+    // navegadores que no bajan el video hasta ese momento, y por eso, al aparecer, vuelve a su primer cuadro: el de la foto.
+    const asomar = () => {
+      if (video.paused || video.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA || video.classList.contains('corre')) return;
+      if (video.currentTime > .1) video.currentTime = 0;
+      video.classList.add('corre');
+    };
+    ['playing', 'canplaythrough'].forEach(cuando => video.addEventListener(cuando, asomar));
+    video.addEventListener('error', () => quitar(video));      // no está o no se puede leer: queda la foto
+    toma.append(video);
+    return video;
+  });
+  if (!videos.length) return;
+
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.className = 'mando-tomas';
+  boton.addEventListener('click', () => {
+    if (bloqueado) bloqueado = false; else enPausa = !enPausa;
+    try { sessionStorage.setItem(CLAVE, enPausa ? 'pausa' : 'corre'); } catch { /* ídem */ }
+    aplicar();
+  });
+  pantalla.append(boton);
+
+  function quitar(video) {
+    video.remove();
+    videos = videos.filter(v => v !== video);
+    if (!videos.length) boton.remove();
+  }
+  function rotular() {
+    boton.textContent = bloqueado ? 'Reproducir' : enPausa ? 'Reanudar' : 'Pausa';
+    boton.setAttribute('aria-label', bloqueado ? 'Reproducir los videos' : enPausa ? 'Reanudar los videos' : 'Pausa de los videos');
+    boton.setAttribute('aria-pressed', enPausa || bloqueado);
+  }
+  function aplicar() {
+    const corren = !enPausa && !bloqueado && aLaVista && !document.hidden;
+    videos.forEach(video => {
+      if (!corren) return video.pause();
+      if (!video.src) video.src = video.dataset.src;      // se pide la primera vez que va a correr, no antes
+      // Si el navegador no deja que corra solo, lo ofrece el botón. Cualquier otro rechazo es una pausa a medio cargar o un archivo que
+      // falló, y de eso ya se encarga «error».
+      video.play().catch(e => { if (e.name === 'NotAllowedError') { bloqueado = true; aplicar(); } });
+    });
+    rotular();
+  }
+  // El margen de -1 px: la pantalla de al lado toca el borde de la ventana y no cuenta como vista
+  new IntersectionObserver(([{ isIntersecting }]) => { aLaVista = isIntersecting; aplicar(); }, { rootMargin: '-1px' }).observe(pantalla);
+  document.addEventListener('visibilitychange', aplicar);
+  addEventListener('pageshow', e => { if (e.persisted) aplicar(); });      // se volvió con «atrás» a una página guardada
+  sinMovimiento.addEventListener('change', () => { if (sinMovimiento.matches) [...videos].forEach(quitar); });
+  rotular();
 }
 
 /* Los campos que faltan en un formulario (el pedido y la suscripción). Cada uno se marca y queda unido al .aviso-error de su

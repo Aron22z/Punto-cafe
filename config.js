@@ -1,7 +1,8 @@
 // Todos los datos de Punto están aquí. Lo demás se calcula con esto.
-// Los hechos salen de marca/MARCA.md (secciones 9 a 11) y de marca/WEB.md (sección 8); los textos, de marca/WEB.md (sección 5).
-// Las fotos están en fotos/: son copias de las que Punto publica en su web, con las más pesadas pasadas de PNG a WebP.
-// Los archivos tal como se descargaron están en fotos/originales/. El color de cada café está en base.css, con su mismo id.
+// Los hechos salen de marca/MARCA.md (secciones 9 a 11) y de marca/WEB.md (secciones 8 y 9); los textos, de marca/WEB.md (sección 5).
+// Las fotos están en fotos/. Casi todas son copias de las que Punto publica en su web, con las más pesadas pasadas de PNG a WebP; los
+// archivos tal como se descargaron están en fotos/originales/. Las de fotos/folio/ son de Folio: se tomaron en el local de Miraflores el
+// 24 de diciembre de 2026, y sus originales están en fotos/originales/folio/. El color de cada café está en base.css, con su mismo id.
 const FOTOS = 'fotos/';
 
 const PUNTO = {
@@ -14,13 +15,14 @@ const PUNTO = {
 
   // Una portada y seis capítulos, en orden: primero los productos, después la cadena y al final la casa. La posición en la lista
   // es el número de capítulo, el mismo que cada página pone en <body data-capitulo="…">.
-  // "linea" y "foto" se usan en la portada: cambian al señalar cada puerta. La línea que se ve al entrar está en index.html.
+  // "linea" y "foto" se usan en la portada: cambian al señalar cada puerta. La línea y la foto que se ven al entrar
+  // están escritas en index.html: si se cambian aquí, se cambian también ahí.
   // "foto" va dentro de la gota y también, a toda la ventana, en el cierre del capítulo anterior. Si ahí conviene otra foto u otro
-  // encuadre, se pone en "puerta".
+  // encuadre, se pone en "puerta"; y si con la ventana de pie conviene otra foto, dentro de ella, en "dePie".
   // En las fotos, "foco" mueve la foto dentro de su marco (horizontal y vertical, en %). "menor" es la misma foto en un tamaño más
   // chico, y "grande", en uno mayor, para el cierre: el navegador pide el que alcanza. El nombre del archivo siempre termina en su medida.
-  // "acerca" amplía la foto alrededor de su foco: dentro de la gota y, con la ventana de pie, en el cierre. Las gotas 04 y 05 son
-  // una excepción a su regla (MARCA.md, sección 6: un paisaje, una cereza o un color): por eso se encuadran sin letrero ni objeto entero.
+  // "acerca" amplía la foto alrededor de su foco: dentro de la gota y, con la ventana de pie, en el cierre. La gota 05 es una
+  // excepción a su regla (MARCA.md, sección 6: un paisaje, una cereza o un color): por eso se encuadra sin mostrar un objeto entero.
   capitulos: [
     { numero: '00', nombre: 'Portada', archivo: 'index.html', frase: '',
       foto: { archivo: '2026/12/LaMargarita-Foto-1-1024x576.webp', menor: '2026/12/LaMargarita-Foto-1-768x432.webp', foco: [58, 49], alt: 'Cerezas amarillas de geisha en la rama', pie: 'Geisha amarillo · Finca La Margarita, Ocobamba, Cusco' } },
@@ -38,15 +40,21 @@ const PUNTO = {
       puerta: { archivo: '2024/04/capacita-ex-100-600x778.jpg', foco: [50, 31] } },
     { numero: '04', nombre: 'Punto Café', archivo: 'cafeteria.html', frase: 'Dónde se toma',
       linea: 'Dos barras: Calle Piura 1251, Miraflores, y Calle Los Pinos 580, San Isidro.',
-      foto: { archivo: '2025/02/pun-tie-100-600x778.jpg', menor: '2025/02/pun-tie-100-231x300.jpg', foco: [80, 90], acerca: 1.6, alt: 'La fachada de Punto en Miraflores', pie: 'Calle Piura 1251, Miraflores' } },
+      // En la gota, la enredadera de la entrada, sin letrero; en el cierre, la barra o, con la ventana de pie, un rincón con mesas
+      foto: { archivo: 'folio/enredadera-900x900.webp', menor: 'folio/enredadera-450x450.webp', foco: [45, 30], acerca: 1.3, alt: 'Enredadera con flores amarillas sobre la reja de la entrada', pie: 'Calle Piura 1251, Miraflores' },
+      puerta: { archivo: 'folio/barra-1920x1080.jpg', menor: 'folio/barra-1280x720.jpg', foco: [50, 35],
+        dePie: { archivo: 'folio/rincon-1080x1920.jpg', menor: 'folio/rincon-720x1280.jpg', foco: [45, 40] } } },
     { numero: '05', nombre: 'Suscripción', archivo: 'suscripcion.html', frase: 'En tu casa',
       linea: 'Café recién tostado en tu casa. Se pide por WhatsApp.',
       foto: { archivo: '2024/04/H12A4527-600x900.jpg', foco: [55, 15], acerca: 2, alt: 'Café filtrado cayendo en la jarra', pie: 'En la barra' },
-      puerta: { archivo: '2026/12/DSCF9953-600x750.jpg', foco: [65, 64], acerca: 1.5 } },      // la del filtrado se acaba de ver en Punto Café
+      puerta: { archivo: '2026/12/DSCF9953-600x750.jpg', foco: [65, 64], acerca: 1.5 } },      // en el cierre, una caja de cerca: la del filtrado ya sale entera en la portada
     { numero: '06', nombre: 'Nosotros', archivo: 'nosotros.html', frase: 'Quiénes somos',
       linea: 'Nacimos en 2017 y abrimos la primera barra en 2022. Nos dirige Chiara Nicolini, cofundadora.',
       foto: { archivo: '2026/05/5-3-600x750.jpg', menor: '2026/05/5-3-240x300.jpg', grande: '2026/05/5-3-1229x1536.jpg', foco: [50, 60], alt: 'Cafetales con neblina', pie: 'Finca Mamaruntu, Lonya Grande, Amazonas' } },
   ],
+
+  // Los cuatro cafés de «Para llevar a casa», en la portada, con su id y en este orden: del café de todos los días al de caja. Los elige Punto.
+  destacados: ['miski', 'vidurrizaga', 'mamaruntu', 'la-margarita'],
 
   // El primero es donde se recogen los pedidos.
   locales: [

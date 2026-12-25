@@ -1,13 +1,9 @@
 // El estante, el filtro y la ficha de cada café.
 const enLista = partes => new Intl.ListFormat('es', { type: 'conjunction' }).format(partes);
 
-/* Estante: primero quién, después el empaque, el nombre, a qué sabe y, al pie, los gramos con el precio. Lo demás va en la ficha. */
-$('.estante').innerHTML = PUNTO.cafes.map((c, i) => `
-  <li class="de-color" style="--c:${colorDe(c)};--n:${i}"><a class="cafe" href="#cafe-${c.id}" data-cafe="${c.id}" aria-haspopup="dialog">
-    <span class="cafe-quien">${c.quien}</span>
-    <span class="cafe-pack con-sombra">${empaque(c)}</span>
-    <span class="cafe-pie"><b class="cafe-nombre">${gotaColor(c)}${c.nombre}</b> <span class="cafe-sabe">${c.sabe}</span> <span class="precio">${gramosYPrecio(c)}</span></span>
-  </a></li>`).join('');
+/* El estante, con los siete. La pieza y el movimiento de la fila son los mismos de la portada: están en comun.js. */
+$('.estante').innerHTML = PUNTO.cafes.map((c, i) => piezaCafe(c, i, { atributos: ' aria-haspopup="dialog"' })).join('');
+const { situarFlecha, traer } = prepararEstante();
 
 /* Filtro. En el celular se abre con «Filtrar»; al elegir se cierra, y el botón pasa a decir lo elegido. */
 const abrirFiltro = $('.abrir-filtro');
@@ -47,43 +43,6 @@ function filtroPedido() {
 }
 filtroPedido();
 addEventListener('hashchange', filtroPedido);
-
-/* De la pieza que asoma por el borde se ve solo su empaque: sus textos aparecen cuando la pieza entra (.asoma, en cafes.css) */
-{
-  const vista = new IntersectionObserver(piezas => piezas.forEach(({ target, intersectionRatio }) =>
-    target.classList.toggle('asoma', intersectionRatio < .8)), { root: $('.estante'), threshold: .8 });
-  $$('.estante li').forEach(li => vista.observe(li));
-}
-
-/* La flecha del estante: trae las que faltan, desde la primera que no se ve entera; al llegar al final, vuelve al inicio */
-const mover = $('.mover');
-mover.innerHTML = FLECHA;
-const alFinal = fila => fila.scrollLeft + fila.clientWidth >= fila.scrollWidth - 2;
-function situarFlecha() {
-  const fila = $('.estante'), final = alFinal(fila);
-  mover.hidden = fila.scrollWidth <= fila.clientWidth + 2;
-  mover.classList.toggle('al-inicio', final);
-  mover.setAttribute('aria-label', final ? 'Volver al primer café' : 'Ver más cafés');
-}
-mover.addEventListener('click', () => {
-  const fila = $('.estante'), f = fila.getBoundingClientRect(), margen = parseFloat(getComputedStyle(fila).paddingLeft);
-  const siguiente = $$('li:not([hidden])', fila).find(li => li.getBoundingClientRect().right > f.right + 2);
-  const left = alFinal(fila) || !siguiente ? 0 : fila.scrollLeft + siguiente.getBoundingClientRect().left - f.left - margen;
-  fila.scrollTo({ left, behavior: sinMovimiento.matches ? 'instant' : 'smooth' });
-});
-$('.estante').addEventListener('scroll', situarFlecha, { passive: true });
-new ResizeObserver(situarFlecha).observe($('.estante'));
-
-/* Donde el estante se desliza de lado, Tab puede dejar una pieza cortada por el borde: la fila la trae entera. Solo se mueve la fila,
-   no la pantalla. */
-function traer(pieza) {
-  const fila = $('.estante'), r = pieza.getBoundingClientRect(), f = fila.getBoundingClientRect();
-  const margen = parseFloat(getComputedStyle(fila).paddingLeft);
-  if (r.left < f.left || r.right > f.right) fila.scrollTo({ left: fila.scrollLeft + r.left - f.left - margen, behavior: 'instant' });
-}
-$('.estante').addEventListener('focusin', e => {
-  if (e.target.matches(':focus-visible')) requestAnimationFrame(() => traer(e.target));      // después del ajuste que hace el navegador
-});
 
 /* Ficha: ocupa toda la pantalla, sobre el color del café. Cada una tiene su dirección propia: cafes.html#cafe-cedruyoc.
    La compra va después de a qué sabe, antes del empaque y la historia: así se ve al abrir, también en el celular. */

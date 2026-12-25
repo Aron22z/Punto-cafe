@@ -8,7 +8,8 @@
      la página se lee de corrido.
    - comun.js pone «Siguiente», los puntos, el teclado y el cierre, y ayuda a la rueda a completar cada paso mirando hacia dónde va
      la página. Nadie escucha la rueda ni frena el dedo, y ningún movimiento depende de cuánto se bajó.
-   - El cierre (.cierre, #lo-que-sigue) es siempre una pantalla propia: la puerta al capítulo siguiente y el pie.
+   - El cierre (.cierre, #lo-que-sigue) es siempre una pantalla propia: la puerta al capítulo siguiente y el pie. La portada no lo lleva:
+     termina en su índice, y ahí va el pie.
    - En el celular (760 px de ancho o menos), lo que no cabe se reparte: las piezas con data-aparte="id" forman su propia pantalla.
      Ahí no hay barra de abajo: una flecha en la primera pantalla (.hay-mas) dice que hay más.
    - .con-entrada: la foto llega en gris y toma color una sola vez. .espera la pone y la quita comun.js.
@@ -156,12 +157,11 @@ p { text-wrap: pretty; }
 .cabecera:not([data-tono=oscuro]) .logo img, .ventana-indice .logo img { filter: brightness(0); opacity: .9; }
 .indice { display: none; gap: clamp(10px, 1.7vw, 28px); }
 .indice a, .abrir-indice, .abrir-pedido { font: 400 var(--rotulo)/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
-.indice a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
+.indice a { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; text-decoration: none; }
 .indice a span { padding-block: 7px 6px; border-bottom: 1px solid transparent; }
 .indice a[aria-current] span { border-bottom-color: currentColor; }
 .abrir-indice { min-width: 44px; min-height: 44px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .4em; }
-/* «Pedido»: del mismo tamaño que el índice. Su número va en un círculo que comun.js muestra solo si hay algo; en la portada, sin nada,
-   se esconde entero. */
+/* «Pedido»: del mismo tamaño que el índice. Su número va en un círculo que comun.js muestra solo si hay algo. */
 .abrir-pedido { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .4em; }
 .abrir-pedido .cuenta { flex: none; align-self: center; max-width: none; min-width: 26px; height: 26px; padding: 0 5px; display: grid; place-items: center; border-radius: 13px; box-shadow: inset 0 0 0 1px currentColor; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 /* El corte: desde aquí el índice y «Pedido» (aun con tres cifras) caben en una línea, y el logotipo conserva su aire. */
@@ -190,16 +190,18 @@ p { text-wrap: pretty; }
 @media (hover: hover) { .siguiente:hover { text-decoration-color: currentColor; } .puntos a:hover::before { box-shadow: inset 0 0 0 2px currentColor; } }
 
 /* 7. Cierre: la última pantalla de cada capítulo. La puerta al siguiente, a sangre sobre su foto y toda ella enlace, y el pie en una
-   línea sobre tinta. Aquí no se ve «Siguiente», y los puntos suben sobre el pie (--alto-pie, de comun.js). */
+   línea sobre tinta. Donde está el pie no se ve «Siguiente», y los puntos suben sobre él (.en-cierre y --alto-pie, de comun.js). */
 .pantalla.cierre { padding: 0; background: var(--tinta); color: var(--claro); }
 .puerta {
   position: relative; isolation: isolate; flex: 1; overflow: hidden; text-decoration: none;
   padding: calc(var(--cabecera) + var(--aire)) var(--borde) var(--aire); display: flex; flex-direction: column; justify-content: flex-end; gap: 12px;
 }
 .puerta img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--foco, 50% 50%); }
-/* Con la ventana de pie la foto entra casi entera, y arriba asoma lo que choca con la cabecera (el letrero de la fachada, el de la caja):
+/* Con la ventana de pie la foto entra casi entera, y arriba asoma lo que choca con la cabecera (el letrero de la caja):
    se amplía alrededor de su foco. Echada no hace falta, y agrandaría de más el archivo. */
 @media (orientation: portrait) { .puerta img { scale: var(--acerca, 1); transform-origin: var(--foco, 50% 50%); } }
+/* Si la puerta tiene otra foto para la ventana de pie ("dePie", en config.js), el <picture> la cambia y aquí toma su propio foco */
+@media (orientation: portrait) { .puerta picture img { object-position: var(--foco-de-pie); transform-origin: var(--foco-de-pie); } }
 /* Oscuro arriba, por la cabecera, y abajo, por el nombre: el texto claro se lee sobre cualquier foto */
 .puerta::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgb(8 12 10 / .7), rgb(8 12 10 / .62) var(--cabecera), rgb(8 12 10 / .34) 30%,rgb(8 12 10 / .4) 48%, rgb(8 12 10 / .84)); }
 .puerta b { font-weight: 400; font-size: clamp(56px, 7vw, 120px); line-height: 1; letter-spacing: -.03em; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .12em; }
@@ -207,7 +209,7 @@ p { text-wrap: pretty; }
 .puerta .flecha { transform: rotate(-90deg); }
 .puerta:focus-visible { outline-offset: -8px; }
 @media (hover: hover) { .puerta:hover b { text-decoration-color: currentColor; } }
-.pie { padding: 6px var(--borde); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; font-size: 17px; }
+.pie { background: var(--tinta); padding: 6px var(--borde); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; font-size: 17px; }
 .pie ul { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 1.8vw, 32px); }
 .pie a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 .avance.en-cierre { transform: translateY(calc(var(--alto-pie, 56px) * -1)); }
@@ -231,13 +233,10 @@ p { text-wrap: pretty; }
 .dato dd, .dato b { font-size: 1.15em; font-weight: 400; }
 .dato dt, .dato small { order: 1; margin-top: 5px; font: 400 var(--rotulo)/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .dato.grande b { font-size: var(--cifra); line-height: 1; letter-spacing: -.03em; }
-/* El estado de la barra: un punto lleno si está abierta, vacío si no. El texto y .abierta los pone comun.js; el tamaño, cada página.
-   Sirve en un <p> o en un <a>. */
+/* El estado de la barra: un punto lleno si está abierta, vacío si no. El texto y .abierta los pone comun.js; el tamaño, cada página. */
 .estado-barra { display: flex; align-items: baseline; gap: .45em; line-height: 1.1; text-wrap: balance; }
 .estado-barra::before { content: ''; flex: none; width: .5em; height: .5em; border-radius: 50%; border: 1.5px solid currentColor; }
 .estado-barra.abierta::before { background: currentColor; }
-a.estado-barra { display: inline-flex; min-height: 44px; padding-block: 11px; text-decoration-thickness: 1px; text-underline-offset: .22em; }
-@media (hover: hover) { a.estado-barra:hover { text-decoration-thickness: 2px; } }
 /* El empaque, recortado de su foto: así se ve con su color verdadero sobre el del café, sin el fondo del estudio. Lo pinta empaque(),
    de comun.js; la página le da el ancho. La sombra va en quien lo contiene (.con-sombra), porque el recorte se la comería.
    Las cuatro medidas ubican el empaque dentro de la foto: lo que mide la foto y cuánto se corre, en % del empaque.
@@ -249,6 +248,84 @@ a.estado-barra { display: inline-flex; min-height: 44px; padding-block: 11px; te
 .envase.bolsa { --forma: 370 / 626; --foto: 207.57%; --x: -52.16%; --y: -27.72%; clip-path: polygon(2.3% 1.9%, 2.9% .8%, 4.6% .1%, 96.8% .1%, 98.6% .7%, 99.3% 1.9%, 98.8% 60%, 98.8% 99%, 97.6% 99.8%, 3.4% 99.8%, .6% 99.1%, .4% 98.2%, 2.2% 94.5%); }
 .envase.bolsa[data-pack=mamaruntu] { --forma: 279 / 447; --foto: 215.05%; --x: -57.89%; --y: -33.22%; clip-path: polygon(0 3.8%, 1.6% 2%, 4.8% .1%, 95.4% .1%, 98.2% 1.6%, 100% 3.8%, 99.6% 99%, 98.8% 99.8%, 1% 99.8%, 0 99%); }
 .con-sombra { filter: drop-shadow(0 .5em .55em rgb(28 28 28 / .2)); }
+/* El estante: los cafés en fila, en Cafés y en la portada. La pieza la escribe piezaCafe() y la fila la mueve prepararEstante(), de
+   comun.js. Cada pieza lleva cuatro textos y su empaque: productor, nombre, a qué sabe y gramos con precio. Lo demás está en la ficha.
+   - Entre dos empaques hay 60 px: 30 de margen interior por lado. Así, en modo «etiqueta», los colores se tocan sin tocar el texto.
+   - Un empaque mide 160 px de ancho o más (--pack). Entran las piezas que caben enteras (--caben, hasta las que tiene el estante,
+     --cuantos); si faltan, la fila se desliza de lado y se detiene en cada café. De la que sigue asoma solo el filo del empaque: sus
+     textos esperan a que llegue (.asoma). Una flecha en el margen (.mover) avanza la fila; en el celular basta el dedo.
+   - Los tres tramos (quién, el empaque, el nombre con lo suyo) se alinean entre todas, y los empaques se apoyan en la misma línea.
+   Cada página dice en su pantalla cuánto alto ocupa lo que no es el estante (--cabeza). */
+.pantalla:has(.estante) {
+  --margen: 30px;                                /* margen interior de cada pieza, a los lados */
+  --pie: 24px;                                   /* y arriba y abajo */
+  --cabeza: 0px;
+  --textos: 218px;                               /* los textos de una pieza, con sus distancias */
+  --pack-alto: calc(var(--alto) - var(--cabeza) - var(--textos));
+  --pack: min(100%, max(160px, var(--pack-alto) * .591));      /* .591: el ancho de una bolsa entre su alto */
+  --pieza: 244px;                                /* lo mínimo que mide una pieza */
+  --cuantos: 7;
+  --caben: min(7, var(--cuantos));
+  --de-mas: 0px;
+}
+@media (max-width: 1799px) { .pantalla:has(.estante) { --caben: min(6, var(--cuantos)); } }
+@media (max-width: 1599px) { .pantalla:has(.estante) { --caben: min(5, var(--cuantos)); } }
+@media (max-width: 1359px) { .pantalla:has(.estante) { --caben: 4; } }
+@media (max-width: 1100px) { .pantalla:has(.estante) { --caben: 3; } }
+@media (max-width: 900px) { .pantalla:has(.estante) { --caben: 2; } }
+.estante-marco { flex: none; position: relative; margin: 0 calc(var(--borde) * -1) calc(var(--pie) * -1); }
+.estante {
+  padding-inline: calc(var(--borde) - var(--margen)); scroll-padding-inline: calc(var(--borde) - var(--margen));
+  display: grid; grid-auto-flow: column; grid-auto-columns: max(var(--pieza), (100% + var(--de-mas)) / var(--caben)); grid-template-rows: auto auto auto;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.estante::-webkit-scrollbar { display: none; }
+/* En el margen derecho, a la altura del precio */
+.mover { position: absolute; right: max(0px, (var(--borde) - 44px) / 2); bottom: calc(var(--pie) - 13px); display: grid; place-items: center; width: 44px; height: 44px; }
+.mover .flecha { width: 15px; height: 20px; transform: rotate(-90deg); transition: transform .5s var(--gota); }
+.mover.al-inicio .flecha { transform: rotate(90deg); }
+.estante li { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; scroll-snap-align: start; }
+.cafe { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; min-width: 0; padding: var(--pie) var(--margen); text-decoration: none; line-height: 1.15; }
+.cafe:focus-visible { outline-offset: -8px; }
+.cafe-pack { align-self: end; margin-block: 24px; }
+.cafe-pack .envase { width: var(--pack); transition: transform .7s var(--gota); }
+.cafe-pie, .cafe-sabe, .cafe .precio { display: block; }
+.cafe-pie { display: flex; flex-direction: column; }
+.cafe-nombre { display: flex; align-items: center; gap: 8px; min-height: 32px; font-weight: 400; font-size: clamp(24px, 1.26vw, 34px); line-height: 1; letter-spacing: -.025em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
+.cafe-quien, .cafe-pie, .agregar { transition: opacity .35s var(--gota), background-color .4s var(--gota); }
+.asoma :is(.cafe-quien, .cafe-pie, .agregar) { opacity: 0; }      /* siguen ahí para Tab y para el lector de pantalla */
+.asoma .agregar { pointer-events: none; }        /* no se agrega un café cuyo nombre no se ve */
+.cafe-sabe { margin: 6px 0 12px; }
+.cafe .precio { margin-top: auto; }              /* a la misma altura en todas */
+@media (hover: hover) {
+  .cafe:hover .cafe-nombre { text-decoration-thickness: 2px; }
+  .cafe:hover .envase { transform: translateY(-8px); }
+}
+/* Ventana baja: el empaque no baja de 160 px. Los textos pasan a su lado, apoyados en la misma línea, y el estante se centra entre el
+   titular y la barra. Las piezas que caben llegan justo al filo (--de-mas): la siguiente no asoma, y lo dice la flecha. */
+@media (min-width: 761px) and (max-height: 869px) {
+  .pantalla:has(.estante) { --pieza: 404px; --de-mas: calc(var(--borde) - var(--margen)); --caben: 2; }
+  .estante-marco { margin-block: auto; }
+  .estante { grid-template-rows: auto; }
+  .cafe { grid-template: "pack quien" 1fr "pack pie" auto / minmax(160px, 200px) minmax(160px, 184px); justify-content: start; column-gap: 24px; }
+  .cafe-quien { grid-area: quien; align-self: end; margin-bottom: 12px; }
+  .cafe-pack { grid-area: pack; margin-block: 0; }
+  .cafe-pack .envase { width: 100%; }
+  .cafe-pack .bolsa { width: max(160px, 86%); }      /* casi tan alta como una caja: el estante queda cerca del titular */
+  .cafe-pie { grid-area: pie; }
+}
+@media (min-width: 1240px) and (max-height: 869px) { .pantalla:has(.estante) { --caben: 3; } }
+@media (min-width: 1700px) and (max-height: 869px) { .pantalla:has(.estante) { --caben: 4; } }
+/* Celular: un café por vista. Si la ventana es baja, el empaque va en su mínimo y la pantalla crece */
+@media (max-width: 760px) {
+  .pantalla:has(.estante) { --margen: var(--borde); --pie: 12px; --minimo: 200px; --pack: clamp(var(--minimo), var(--pack-alto) * .591, 240px); --pieza: 84vw; --caben: 7; }
+  .mover { display: none; }
+  .estante { padding-right: calc(100vw - var(--pieza)); }      /* el último café también se detiene en el margen de los demás */
+  .cafe-pack { margin-block: 14px 16px; }
+  .cafe-pack .caja { width: min(100%, var(--pack) * 1.18); }      /* casi tan alta como una bolsa: el productor queda cerca */
+  .cafe-nombre { font-size: 30px; }
+}
+@media (max-width: 360px) { .pantalla:has(.estante) { --minimo: 170px; } }
 /* Foto: llena su marco y lleva su pie sobre un degradado. Si no carga, queda el cartón con el pie. */
 .foto { position: relative; overflow: hidden; background: var(--carton); }
 .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--foco, 50% 50%); }      /* --foco sale de config.js; el CSS de una página puede encuadrar distinto con object-position */
@@ -259,6 +336,14 @@ a.estado-barra { display: inline-flex; min-height: 44px; padding-block: 11px; te
 .con-entrada .foto figcaption { transition: opacity .9s var(--gota) .25s; }
 .espera .foto img { filter: grayscale(1); }
 .espera .foto figcaption { opacity: 0; }
+/* Una toma: la foto fija llena su marco y, encima, su video, que aparece cuando empieza a correr (.corre). La foto es su primer cuadro:
+   si el video no llega, no se nota. Los videos y su botón, uno para toda la pantalla, los pone prepararTomas(), de comun.js. */
+.toma { position: absolute; inset: 0; overflow: hidden; background: var(--tinta-cafe); }
+.toma :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--foco, 50% 50%); }
+.toma video { opacity: 0; transition: opacity .6s var(--gota); pointer-events: none; }
+.toma video.corre { opacity: 1; }
+.mando-tomas { min-width: 44px; min-height: 44px; font: 400 var(--rotulo)/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .4em; }
+@media (hover: hover) { .mando-tomas:hover { text-decoration-color: currentColor; } }
 /* El color de cada café, en dos modos. En «papel», el de siempre, la pieza no se pinta y una gota de su color va junto al nombre; en
    «etiqueta», la pieza va entera sobre su color y la gota sobra. Las dos leen --c, que pone la página: style="--c:var(--aya)".
    Una ventana emergente va siempre sobre el color de su café. La gota la escribe gotaColor(), de comun.js. */
@@ -297,6 +382,36 @@ dialog.de-color { width: 100%; height: 100%; overflow-y: auto; }
 @media (max-width: 380px) { .ventana-indice li a { grid-template-columns: 1.7em minmax(0, 1fr) auto; column-gap: 8px; } .ventana-indice li b { font-size: 28px; } }
 @media (max-width: 349px) { .ventana-indice li i { font-size: .9em; } }
 @media (hover: hover) { .ventana-indice li a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; } }
+/* El pedido: el panel que abre «Pedido» donde se carga pedido.js (Cafés y la portada). Lo que falta se marca con línea gruesa y un aviso
+   en tinta: la paleta no tiene rojo (marca/WEB.md, sección 6). */
+.pedido { width: min(480px, 100vw); height: 100dvh; margin: 0 0 0 auto; padding: 14px clamp(20px, 5vw, 32px) max(28px, env(safe-area-inset-bottom)); background: var(--papel); overflow-y: auto; }
+.pedido-cabeza { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.pedido h2 { font-size: 38px; line-height: 1.05; letter-spacing: -.02em; }
+.pedido-vacio .boton { margin-top: 18px; }
+.pedido form { display: grid; gap: 18px; }
+.pedido-lista li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 0 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--filete); }
+.pedido-lista i { grid-row: 1 / span 4; align-self: stretch; background: var(--c); box-shadow: inset 0 0 0 1px rgb(28 28 28 / .2); }
+.pedido-lista div > span:first-child { display: block; line-height: 1.2; }
+.pedido-lista b { display: block; margin-bottom: 2px; font-weight: 400; font-size: 1.35em; line-height: 1.1; letter-spacing: -.012em; }
+.pedido-lista small { display: block; }
+.pedido-suma, .pedido-tope { grid-column: 2 / -1; margin-top: 6px; }
+.pedido-tope { line-height: 1.25; }
+.pedido-tope a { padding-block: 11px; }
+.cantidad { display: flex; align-items: center; }
+.cantidad button { width: 44px; height: 44px; font-size: 24px; line-height: 1; box-shadow: inset 0 0 0 1px rgb(28 28 28 / .4); }
+[data-cambio][aria-disabled=true] { opacity: .4; cursor: default; }
+.cantidad span { width: 36px; text-align: center; }
+/* Celular: la cifra baja a su propio renglón y el punto sobra */
+@media (max-width: 420px) { .pedido-lista .separa { display: none; } .pedido-lista .cifra { display: block; } }
+@media (max-width: 359px) { .cantidad { grid-column: 2; margin-top: 8px; } }
+.pedido-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; border-top: 1px solid var(--tinta); }
+.pedido-total b { font-weight: 400; font-size: 1.5em; }
+.opcion { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.opcion input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--tinta); }
+.campo { display: grid; gap: 6px; }
+.campo input { min-height: 48px; padding: 6px 12px; background: var(--papel); border: 1px solid rgb(28 28 28 / .6); border-radius: 0; }
+.campo input[aria-invalid=true] { border: 3px solid var(--tinta); }
+#copiar-pedido { justify-self: center; }
 
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] { animation: asienta .5s var(--gota); }

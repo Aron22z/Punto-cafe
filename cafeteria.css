@@ -4,7 +4,7 @@
 /* 1. Las barras: titular, estado y locales en un grupo, en el margen del logotipo; a la derecha, la fachada a sangre. La foto no pasa
    del 48 %: más ancha, a 1905 × 940 el encuadre pierde el letrero o la mesa. */
 .barra { grid-template-columns: minmax(0, 1fr) calc(48vw - var(--borde)); }
-.barra .foto img { object-position: 0 11%; transform: scale(1.02); transform-origin: 0 50%; }      /* se ve el letrero; el archivo trae una franja blanca en su borde derecho */
+.barra .foto img { object-position: 15% 5%; }      /* el letrero, arriba a la izquierda de la foto, se ve entero en cualquier marco */
 .momento { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .barra .estado-barra { font-size: var(--dato); letter-spacing: -.012em; }
 .locales { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--en-grupo); }
@@ -22,7 +22,8 @@
 /* 2. La carta: la foto a la izquierda, al revés que en la pantalla anterior. Los renglones se separan con aire y sin líneas, con el
    rótulo encima: así se lee como una carta y no como una tabla. */
 .carta { grid-template-columns: calc(46vw - var(--borde)) minmax(0, 1fr); }
-.carta .foto img { object-position: 50% 0; }      /* el filtro y la gota que cae */
+.carta .foto img { object-position: 44% 50%; }      /* los molinos y la carta de la pared */
+@media (min-width: 761px) and (orientation: portrait) { .carta .foto img { object-position: 36% 50%; } }      /* el marco es angosto: los molinos, enteros */
 .renglones { display: grid; gap: 36px; }
 .renglones dt { margin-bottom: 6px; }
 .renglones dd { font-size: var(--dato); line-height: 1.15; letter-spacing: -.012em; text-wrap: balance; }
@@ -50,6 +51,7 @@
   .carta { display: flex; flex-direction: column; gap: 24px; }
   .carta .grupo { order: -1; margin-block: 0; }
   .carta .foto { flex: 1 0 320px; margin-bottom: calc(var(--aire) * -1); }
+  .carta .foto img { object-position: 40% 50%; }
   .renglones { margin-block: auto; }
   .renglones .enlace { margin-left: 0; }
   /* El perro, las líneas y el contacto; debajo, el mapa. Si la ventana es baja, la pantalla crece */

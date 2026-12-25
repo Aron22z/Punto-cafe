@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Punto Café: cafetería y tostaduría de café peruano</title>
-<meta name="description" content="Cafetería y tostaduría de café peruano de especialidad en Lima: siete cafés, seis con el nombre de quien los cultivó, dos barras, Punto Lab y suscripción.">
+<title>Punto Café: cafetería y tostaduría en Miraflores y San Isidro</title>
+<meta name="description" content="Dos barras en Lima, en Miraflores y San Isidro: espresso, filtrados y fríos con café peruano. Siete cafés para llevar a casa y suscripción.">
 <!-- Es una propuesta de Folio: no debe aparecer en buscadores -->
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#192b24">
+<meta name="theme-color" content="#1c1c1c">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_PE">
-<meta property="og:title" content="Punto Café: cafetería y tostaduría de café peruano">
-<meta property="og:description" content="Cafetería y tostaduría de café peruano de especialidad en Lima: siete cafés, seis con el nombre de quien los cultivó, dos barras, Punto Lab y suscripción.">
+<meta property="og:title" content="Punto Café: cafetería y tostaduría en Miraflores y San Isidro">
+<meta property="og:description" content="Dos barras en Lima, en Miraflores y San Isidro: espresso, filtrados y fríos con café peruano. Siete cafés para llevar a casa y suscripción.">
 <link rel="icon" href="fotos/2025/03/cropped-icon-d@2x-192x192.png">
 <link rel="stylesheet" href="letras/letras.css">
 <link rel="stylesheet" href="base.css">
@@ -20,32 +20,88 @@
 <body data-capitulo="0">
 <noscript>
   <nav class="sin-js" aria-label="Capítulos">
+    <p class="mono">Propuesta de Folio. No es la web oficial de Punto Café.</p>
     <p><a href="cafes.html">Cafés</a> <a href="productores.html">Productores</a> <a href="lab.html">Punto Lab</a> <a href="cafeteria.html">Punto Café</a> <a href="suscripcion.html">Suscripción</a> <a href="nosotros.html">Nosotros</a></p>
     <p>Para ver esta página completa, activa JavaScript.</p>
   </nav>
 </noscript>
-<!-- Una sola pantalla en computadora; dos en el celular: las piezas con data-aparte pasan a la segunda (comun.js).
-     La línea de cada puerta está en config.js; portada.js las pinta y las cambia. La primera va aquí: se lee también sin JavaScript. -->
+<!-- Cuatro pantallas, en el orden en que alguien decide: venir al local, qué se toma ahí, qué se lleva a casa y, al final, el índice. -->
 <main class="capitulo" id="contenido">
-  <section class="portada pantalla marmol con-fondo" id="inicio" data-tono="oscuro" aria-labelledby="titular">
-    <div class="portada-firma grupo">
+<!-- 1. El local, en dos tomas. Aquí van las fotos fijas, que son el primer cuadro de cada video; los videos y su botón los pone
+     prepararTomas(), de comun.js. El estado de la barra también es de comun.js: es el mismo que se ve en Punto Café. -->
+<section class="pantalla entrada" id="inicio" data-tono="oscuro" aria-labelledby="titular">
+  <div class="panel mostrador">
+    <div class="toma" data-video="folio/mostrador-900x900.mp4" data-video-menor="folio/mostrador-600x600.mp4"><picture><source media="(max-width: 760px)" srcset="fotos/folio/mostrador-600x600.jpg"><img src="fotos/folio/mostrador-900x900.jpg" width="900" height="900" fetchpriority="high" alt="La barra de Punto en Miraflores, vista desde la terraza"></picture></div>
+    <div class="panel-texto">
+      <p class="mono">Cafetería y tostaduría de Lima</p>
       <h1 class="titular-portada" id="titular">El café peruano es clave.</h1>
-      <div class="portada-lineas"><p class="puesta">Cafetería y tostaduría de Lima. Café peruano, con el nombre de quien lo cultiva.</p></div>
-      <!-- El estado de la barra lo escribe comun.js: es el mismo que se ve en Punto Café -->
-      <div class="portada-entradas"><a class="boton" href="cafes.html">Ver los cafés</a><a class="estado-barra" href="cafeteria.html" data-aparte="puertas" data-aparte-nombre="Capítulos" data-aparte-orden="1"></a></div>
+      <p>Ven a tomarlo: dos barras, en Miraflores y San Isidro.</p>
+      <div class="panel-ir"><p class="estado-barra"></p> <a class="boton" href="cafeteria.html">Cómo llegar</a></div>
     </div>
-    <!-- La misma foto dos veces, en el mismo sitio: detrás, en gris; dentro de la gota, a color. Por eso la gota es una ventana. -->
+  </div>
+  <div class="panel fachada">
+    <div class="toma" data-video="folio/fachada-900x900.mp4" data-video-menor="folio/fachada-600x600.mp4"><picture><source media="(max-width: 760px)" srcset="fotos/folio/fachada-600x600.jpg"><img src="fotos/folio/fachada-900x900.jpg" width="900" height="900" alt="La entrada y la terraza de Punto en Miraflores"></picture></div>
+    <div class="panel-texto">
+      <p class="mono">Premios Summum 2026 · Primer lugar en cafetería de especialidad</p>
+      <h2 class="titular">Tu perro también entra.</h2>
+      <p>En Miraflores hay terraza.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Lo que se toma. La carta completa está en Punto Café. -->
+<section class="pantalla" id="en-la-barra" data-tono="claro" aria-labelledby="t-barra">
+  <div class="mitades servido">
+    <figure class="foto sangre-izq"><img src="fotos/2024/04/H12A4527-600x900.jpg" width="600" height="900" loading="lazy" alt="Café filtrado cayendo en la jarra"></figure>
+    <div class="grupo columna">
+      <div class="encabezado">
+        <p class="mono">En la barra</p>
+        <h2 class="titular" id="t-barra">Espresso, filtrados y fríos.</h2>
+      </div>
+      <p>Cold brew de naranja clarificado, Mont Blanc y el filtrado del día. Para acompañar, canelés, croissants y brownies.</p>
+      <a class="enlace" href="cafeteria.html#la-carta">Ver la carta</a>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Para llevar. Las cuatro piezas las pinta portada.js: son las de PUNTO.destacados, en config.js. -->
+<section class="pantalla carton" id="para-llevar" data-tono="claro" aria-labelledby="t-llevar">
+  <div class="llevar">
+    <div class="encabezado">
+      <p class="mono">Para llevar a casa</p>
+      <h2 class="titular" id="t-llevar">Cuatro para empezar.</h2>
+    </div>
+    <div class="estante-marco">
+      <ul class="estante"></ul>
+      <button class="mover" type="button" aria-label="Ver más cafés" hidden></button>
+    </div>
+    <p class="salidas"><a class="enlace" href="cafes.html">Ver los siete cafés</a> <a class="enlace" href="suscripcion.html">Suscripción: café recién tostado en tu casa</a></p>
+  </div>
+</section>
+
+<!-- 4. El índice: las seis puertas y la gota. La línea de cada puerta está en config.js; portada.js las pinta y las cambia. La primera va
+     aquí: se lee también sin JavaScript. El pie de página lo pone portada.js al final de esta pantalla.
+     En el celular las puertas y el pie forman su propia pantalla (data-aparte), después de la gota.
+     La misma foto dos veces, en el mismo sitio: detrás, en gris; dentro de la gota, a color. Por eso la gota es una ventana. -->
+<section class="pantalla marmol con-entrada con-fondo" id="todo-punto" data-tono="oscuro" aria-labelledby="t-todo">
+  <div class="puertas">
+    <div class="grupo">
+      <h2 class="titular" id="t-todo">Quién lo cultiva, dónde se tuesta y dónde se toma.</h2>
+      <div class="puertas-lineas"><p class="puesta">Cafetería y tostaduría de Lima. Café peruano, con el nombre de quien lo cultiva.</p></div>
+    </div>
     <div class="ventana">
-      <div class="portada-fondo"><img src="fotos/2026/12/LaMargarita-Foto-1-1024x576.webp" srcset="fotos/2026/12/LaMargarita-Foto-1-768x432.webp 768w, fotos/2026/12/LaMargarita-Foto-1-1024x576.webp 1024w" sizes="(max-width: 760px) 175vw, 98vw" width="1024" height="576" fetchpriority="high" alt=""></div>
-      <div class="ventana-gota"></div>
+      <div class="ventana-fondo"><img src="fotos/2026/12/LaMargarita-Foto-1-1024x576.webp" width="1024" height="576" loading="lazy" alt=""></div>
+      <div class="ventana-gota"><img class="del-fondo" src="fotos/2026/12/LaMargarita-Foto-1-1024x576.webp" width="1024" height="576" loading="lazy" alt="Cerezas amarillas de geisha en la rama"></div>
     </div>
-    <nav class="portada-puertas" aria-label="Capítulos" data-aparte="puertas"><ol></ol></nav>
-    <div class="portada-base mono" data-aparte="puertas" data-aparte-orden="2"><p>Propuesta de Folio. No es la web oficial de Punto Café.</p><p class="portada-pie"></p></div>
-  </section>
+    <nav class="puertas-lista" aria-label="Capítulos" data-aparte="puertas" data-aparte-nombre="Los seis capítulos"><ol></ol></nav>
+    <p class="puertas-lugar mono"></p>
+  </div>
+</section>
 </main>
 
 <script src="config.js"></script>
 <script src="comun.js"></script>
 <script src="portada.js"></script>
+<script src="pedido.js"></script>
 </body>
 </html>
